@@ -178,6 +178,52 @@ switch ($request) {
         $ctrl->delete($_GET['id'] ?? 0);
         break;
 
+    // ── Reminders ───────────────────────────────
+    case 'reminders':
+        require_once __DIR__ . '/app/controllers/ReminderController.php';
+        $ctrl = new ReminderController();
+        $ctrl->index();
+        break;
+
+    case 'reminders/create':
+        require_once __DIR__ . '/app/controllers/ReminderController.php';
+        $ctrl = new ReminderController();
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $ctrl->store($_POST);
+        } else {
+            $ctrl->create();
+        }
+        break;
+
+    case 'reminders/edit':
+        require_once __DIR__ . '/app/controllers/ReminderController.php';
+        $ctrl = new ReminderController();
+        $id = (int) ($_GET['id'] ?? 0);
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $ctrl->update($id, $_POST);
+        } else {
+            $ctrl->edit($id);
+        }
+        break;
+
+    case 'reminders/delete':
+        require_once __DIR__ . '/app/controllers/ReminderController.php';
+        $ctrl = new ReminderController();
+        $ctrl->delete((int)($_GET['id'] ?? 0));
+        break;
+
+    case 'reminders/api/due':
+        require_once __DIR__ . '/app/controllers/ReminderController.php';
+        $ctrl = new ReminderController();
+        $ctrl->apiDue();
+        break;
+
+    case 'reminders/api/ack':
+        require_once __DIR__ . '/app/controllers/ReminderController.php';
+        $ctrl = new ReminderController();
+        $ctrl->apiAck((int)($_GET['id'] ?? 0));
+        break;
+
     // ── Templates ───────────────────────────────
     case 'templates':
         require_once __DIR__ . '/app/controllers/TemplateController.php';
