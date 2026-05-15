@@ -10,6 +10,23 @@
         document.cookie = `${name}=${value}; expires=${expires}; path=/; SameSite=Lax`;
     };
 
+    // ── Eye toggle (mostrar/ocultar contraseña en login/register) ──
+    document.querySelectorAll('[data-toggle-password]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const inputId = btn.dataset.togglePassword;
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            const isPwd = input.type === 'password';
+            input.type = isPwd ? 'text' : 'password';
+            const open  = btn.querySelector('.eye-open');
+            const close = btn.querySelector('.eye-closed');
+            if (open && close) {
+                open.hidden  = isPwd;
+                close.hidden = !isPwd;
+            }
+        });
+    });
+
     // ── Sidebar toggle ───────────────────────────
     const sidebarToggle = document.getElementById('sidebarToggle');
     if (sidebarToggle) {
