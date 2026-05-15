@@ -78,6 +78,47 @@ switch ($request) {
         $ctrl->toggleStatus($_GET['id'] ?? 0);
         break;
 
+    case 'tasks/board':
+        require_once __DIR__ . '/app/controllers/TaskController.php';
+        $ctrl = new TaskController();
+        $ctrl->board();
+        break;
+
+    case 'tasks/calendar':
+        require_once __DIR__ . '/app/controllers/TaskController.php';
+        $ctrl = new TaskController();
+        $ctrl->calendar();
+        break;
+
+    case 'tasks/move':
+        require_once __DIR__ . '/app/controllers/TaskController.php';
+        $ctrl = new TaskController();
+        $ctrl->moveStatus();
+        break;
+
+    // ── Labels ──────────────────────────────────
+    case 'labels':
+        require_once __DIR__ . '/app/controllers/LabelController.php';
+        $ctrl = new LabelController();
+        $ctrl->index();
+        break;
+
+    case 'labels/create':
+        require_once __DIR__ . '/app/controllers/LabelController.php';
+        $ctrl = new LabelController();
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $ctrl->store($_POST);
+        } else {
+            $ctrl->create();
+        }
+        break;
+
+    case 'labels/delete':
+        require_once __DIR__ . '/app/controllers/LabelController.php';
+        $ctrl = new LabelController();
+        $ctrl->delete($_GET['id'] ?? 0);
+        break;
+
     // ── Notes ───────────────────────────────────
     case 'notes':
         require_once __DIR__ . '/app/controllers/NoteController.php';
