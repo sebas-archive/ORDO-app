@@ -1,0 +1,6 @@
+-- Migración v3: avatar de usuario
+USE todo_app;
+
+ALTER TABLE users
+  ADD COLUMN IF NOT EXISTS avatar VARCHAR(500) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS bio    VARCHAR(255) DEFAULT NULL;
