@@ -2,8 +2,8 @@
 
 $host = getenv('DB_HOST') ?: 'localhost';
 $db   = getenv('DB_NAME') ?: 'todo_app';
-$user = getenv('DB_USER') ?: 'root';
-$pass = getenv('DB_PASS') ?: '';
+$user = getenv('DB_USER') ?: 'todoapp';
+$pass = getenv('DB_PASS') ?: 'todoapp123';
 
 try {
     $conn = new PDO(
