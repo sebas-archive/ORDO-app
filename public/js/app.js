@@ -57,25 +57,91 @@
         if (e.target === modal) closeSearch();
     });
 
+    // ── Shortcuts modal ──────────────────────────
+    const shortcutsModal = document.getElementById('shortcutsModal');
+    const shortcutsClose = document.getElementById('shortcutsClose');
+
+    const openShortcuts  = () => { if (shortcutsModal) shortcutsModal.hidden = false; };
+    const closeShortcuts = () => { if (shortcutsModal) shortcutsModal.hidden = true; };
+
+    shortcutsClose?.addEventListener('click', closeShortcuts);
+    shortcutsModal?.addEventListener('click', (e) => {
+        if (e.target === shortcutsModal) closeShortcuts();
+    });
+
+    // ── Keyboard shortcuts ───────────────────────
+    let lastKey = '';
+    let lastKeyTime = 0;
+
+    const isTyping = () => {
+        const el = document.activeElement;
+        return el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
+    };
+
     document.addEventListener('keydown', (e) => {
         const isMac = navigator.platform.toUpperCase().includes('MAC');
         const ctrlKey = isMac ? e.metaKey : e.ctrlKey;
+        const k = e.key.toLowerCase();
 
-        // Ctrl/Cmd + K → abrir búsqueda
-        if (ctrlKey && e.key.toLowerCase() === 'k') {
+        // Ctrl/Cmd + K → búsqueda
+        if (ctrlKey && k === 'k') {
             e.preventDefault();
             if (modal?.hidden) openSearch(); else closeSearch();
-        }
-
-        // Esc → cerrar modal
-        if (e.key === 'Escape' && modal && !modal.hidden) {
-            closeSearch();
+            return;
         }
 
         // Ctrl/Cmd + N → nueva tarea
-        if (ctrlKey && e.key.toLowerCase() === 'n') {
+        if (ctrlKey && k === 'n') {
             e.preventDefault();
             window.location.href = '/tasks/create';
+            return;
+        }
+
+        // Esc → cerrar cualquier modal
+        if (e.key === 'Escape') {
+            if (modal && !modal.hidden) closeSearch();
+            if (shortcutsModal && !shortcutsModal.hidden) closeShortcuts();
+            return;
+        }
+
+        // El resto sólo si no estamos escribiendo
+        if (isTyping() || ctrlKey || e.altKey) return;
+
+        // ? → ayuda
+        if (e.key === '?') {
+            e.preventDefault();
+            openShortcuts();
+            return;
+        }
+
+        // [ → toggle sidebar
+        if (e.key === '[' || e.key === ']') {
+            e.preventDefault();
+            sidebarToggle?.click();
+            return;
+        }
+
+        // t → tema
+        if (k === 't' && lastKey !== 'g') {
+            e.preventDefault();
+            themeToggle?.click();
+            return;
+        }
+
+        // Combo "g + letra" → navegación rápida
+        const now = Date.now();
+        if (k === 'g') {
+            lastKey = 'g';
+            lastKeyTime = now;
+            return;
+        }
+        if (lastKey === 'g' && (now - lastKeyTime) < 1200) {
+            const routes = { d: '/dashboard', t: '/tasks', n: '/notes', k: '/tasks/board', c: '/tasks/calendar', l: '/labels', p: '/templates' };
+            if (routes[k]) {
+                e.preventDefault();
+                window.location.href = routes[k];
+            }
+            lastKey = '';
         }
     });
 

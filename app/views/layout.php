@@ -94,6 +94,46 @@ $sidebar = $_COOKIE['sidebar'] ?? 'expanded';
     </main>
 </div>
 
+<!-- Modal de atajos -->
+<div class="search-modal" id="shortcutsModal" role="dialog" aria-modal="true" hidden>
+    <div class="search-box shortcuts-box">
+        <div class="shortcuts-head">
+            <h3>Atajos de teclado</h3>
+            <button class="btn-icon" id="shortcutsClose" aria-label="Cerrar">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        <div class="shortcuts-body">
+            <div class="shortcut-group">
+                <span class="shortcut-label">Navegación</span>
+                <div class="shortcut-row"><span>Búsqueda global</span><kbd>Ctrl</kbd><kbd>K</kbd></div>
+                <div class="shortcut-row"><span>Nueva tarea</span><kbd>Ctrl</kbd><kbd>N</kbd></div>
+                <div class="shortcut-row"><span>Ir a Dashboard</span><kbd>G</kbd><kbd>D</kbd></div>
+                <div class="shortcut-row"><span>Ir a Tareas</span><kbd>G</kbd><kbd>T</kbd></div>
+                <div class="shortcut-row"><span>Ir a Notas</span><kbd>G</kbd><kbd>N</kbd></div>
+                <div class="shortcut-row"><span>Ir a Kanban</span><kbd>G</kbd><kbd>K</kbd></div>
+                <div class="shortcut-row"><span>Ir a Calendario</span><kbd>G</kbd><kbd>C</kbd></div>
+            </div>
+            <div class="shortcut-group">
+                <span class="shortcut-label">Interfaz</span>
+                <div class="shortcut-row"><span>Toggle sidebar</span><kbd>[</kbd></div>
+                <div class="shortcut-row"><span>Toggle tema</span><kbd>T</kbd></div>
+                <div class="shortcut-row"><span>Cerrar modal</span><kbd>Esc</kbd></div>
+                <div class="shortcut-row"><span>Esta ayuda</span><kbd>?</kbd></div>
+            </div>
+            <div class="shortcut-group">
+                <span class="shortcut-label">Editor Markdown</span>
+                <div class="shortcut-row"><span>Negrita</span><code>**texto**</code></div>
+                <div class="shortcut-row"><span>Cursiva</span><code>_texto_</code></div>
+                <div class="shortcut-row"><span>Título</span><code># H1</code></div>
+                <div class="shortcut-row"><span>Lista</span><code>- item</code></div>
+                <div class="shortcut-row"><span>Checklist</span><code>- [ ] todo</code></div>
+                <div class="shortcut-row"><span>Código</span><code>`código`</code></div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Modal de búsqueda global -->
 <div class="search-modal" id="searchModal" role="dialog" aria-modal="true" hidden>
     <div class="search-box">
