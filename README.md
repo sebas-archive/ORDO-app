@@ -1,35 +1,141 @@
-# NotionApp — Proyecto Final Ingeniería Web II
+# ORDO — Sistema de Productividad Personal
 
-Aplicación web completa tipo Notion para la gestión de tareas, notas y recordatorios. Desarrollo full-stack con arquitectura MVC, autenticación segura y despliegue en la nube.
+> **"Tu espacio para ordenar todo."**
+
+Aplicación web full-stack tipo Notion / Linear / Life OS que reúne tareas, proyectos, notas, hábitos, metas, finanzas y recordatorios en un dashboard configurable con widgets arrastrables. Desarrollada en PHP + MySQL con arquitectura MVC.
+
+![PHP](https://img.shields.io/badge/PHP-8.4+-777BB4?style=flat&logo=php&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-MariaDB-4479A1?style=flat&logo=mysql&logoColor=white)
+![License](https://img.shields.io/badge/license-MIT-green)
+![Status](https://img.shields.io/badge/status-active-success)
 
 ---
 
 ## Índice
 
-1. [Descripción General](#descripción-general)
-2. [Tecnologías](#tecnologías)
-3. [Estructura del Proyecto](#estructura-del-proyecto)
-4. [Arquitectura MVC](#arquitectura-mvc)
-5. [Funcionalidades](#funcionalidades)
-6. [Base de Datos](#base-de-datos)
-7. [Seguridad](#seguridad)
-8. [Instalación Local](#instalación-local)
-9. [Despliegue en la Nube](#despliegue-en-la-nube)
-10. [Control de Versiones](#control-de-versiones)
-11. [Capturas de Pantalla](#capturas-de-pantalla)
-12. [Autores](#autores)
+1. [Descripción general](#descripción-general)
+2. [Capturas y demo](#capturas-y-demo)
+3. [Características principales](#características-principales)
+4. [Tecnologías](#tecnologías)
+5. [Estructura del proyecto](#estructura-del-proyecto)
+6. [Arquitectura MVC](#arquitectura-mvc)
+7. [Base de datos](#base-de-datos)
+8. [Sistema de Widgets](#sistema-de-widgets)
+9. [Seguridad](#seguridad)
+10. [Atajos de teclado](#atajos-de-teclado)
+11. [Instalación local](#instalación-local)
+12. [Despliegue en la nube](#despliegue-en-la-nube)
+13. [Control de versiones](#control-de-versiones)
+14. [Roadmap futuro](#roadmap-futuro)
+15. [Autores](#autores)
 
 ---
 
-## Descripción General
+## Descripción general
 
-NotionApp es una aplicación web que permite a los usuarios organizar su trabajo personal mediante:
+ORDO es un **Life OS personal** que centraliza la productividad del usuario en un solo lugar:
 
-- **Tareas:** Crear, editar, eliminar y marcar como completadas. Cada tarea tiene prioridad (alta, media, baja), fecha límite y recordatorio.
-- **Notas:** Crear, editar y eliminar notas con selector de color personalizado.
-- **Dashboard:** Vista general con estadísticas de tareas, recordatorios próximos y tareas recientes.
+| Módulo | Qué hace |
+|---|---|
+| 📊 **Dashboard** | Widgets arrastrables y redimensionables con info en tiempo real |
+| ✅ **Tareas** | CRUD con prioridades, etiquetas, sub-tareas, comentarios. 3 vistas (Lista / Kanban con drag-and-drop / Calendario) |
+| 📁 **Proyectos** | Agrupan tareas, calculan progreso automático, deadlines y estados |
+| 📝 **Notas** | Editor WYSIWYG tipo Notion con checkboxes interactivos, embeds de YouTube/Vimeo, imágenes, color de portada y emoji por nota |
+| 🔔 **Recordatorios** | Sistema independiente con notificación sonora (5 sonidos generados con Web Audio API) y notificación nativa del navegador |
+| 💪 **Hábitos** | Tracker con **heatmap GitHub-style** de 12 semanas, streaks 🔥 y toggle diario |
+| 🎯 **Metas** | Anidadas por nivel (Anual / Trimestral / Mensual / Semanal) con progreso ajustable y vinculación a hábitos / proyectos |
+| 💰 **Finanzas** | Ingresos / Gastos por categoría, balance mensual, gráfico SVG de 6 meses. Moneda **COP** |
+| 🏷️ **Etiquetas** | Sistema de labels personalizables con color para clasificar tareas |
+| 👤 **Perfil** | Edición de datos, foto (upload o URL), cambio de contraseña |
 
-El proyecto fue desarrollado como trabajo final de la materia **Ingeniería Web II**, integrando todos los conocimientos adquiridos durante el curso.
+Desarrollado como proyecto final de **Ingeniería Web II** (UMB, 2025).
+
+---
+
+## Capturas y demo
+
+### Usuario de prueba pre-cargado
+
+```
+📧  demo@ordo.app
+🔑  demo1234
+```
+
+El usuario demo viene con **27 movimientos financieros (COP)**, **14 tareas + 7 sub-tareas**, **4 proyectos**, **5 notas con markdown rico**, **5 hábitos con 60 días de logs**, **6 metas** y **5 recordatorios** programados.
+
+Para recargar la demo:
+```bash
+DB_USER=todoapp DB_PASS=todoapp123 php sql/seed_demo.php
+```
+
+---
+
+## Características principales
+
+### 🎨 UI / UX
+- **Dark mode** con toggle persistente (cookie)
+- **Sidebar colapsable** con auto-guardado
+- **Diseño minimalista** tipo Notion / Linear / Arc
+- **Animaciones suaves** (fadeIn, slideUp, scaleIn, pulse, glow)
+- **Login con landing** (blobs animados, grid pattern, mock preview flotante)
+- **Responsive** desktop / tablet / mobile
+
+### 🧱 Sistema de Widgets en Dashboard
+- **14 widgets** disponibles
+- **Drag libre** entre celdas del grid (4 columnas)
+- **Resize** ciclando small → medium → large → wide
+- **Swap automático** al soltar sobre otro widget
+- **Auto-save** del layout por usuario en BD
+- **Ghost preview** mientras arrastras
+- **Modal de catálogo** para añadir/quitar widgets
+
+### 📝 Editor de Notas tipo Notion
+- **Inline WYSIWYG**: clic y escribes directo, sin botón "Editar"
+- **Checkboxes interactivos** — clic y se marca, auto-guarda
+- **Toolbar fija** con H1/H2/H3, B/I/U/S, listas, citas, código, divisor
+- **Embeds**: pegar URL de YouTube o Vimeo → se renderiza como iframe responsive
+- **Imágenes** con sintaxis Markdown `![](url)`
+- **Color de portada** + **emoji** por página (picker de 26)
+- **Master-detail**: lista lateral + página activa
+- **Auto-save** con debounce de 900ms
+
+### 🔔 Recordatorios con sonido
+- 5 sonidos generados con **Web Audio API** (sin archivos MP3): bell, chime, ding, pop, beep
+- Polling cada 20s al endpoint `/reminders/api/due`
+- **Toast** animado en esquina superior derecha
+- **Notification API** del navegador si el usuario otorga permiso
+- Auto-ack: tras sonar, marca como visto en BD
+
+### 💪 Hábitos con heatmap
+- Heatmap de **12 semanas** (84 días) estilo GitHub
+- **Streak** actual (días consecutivos hasta hoy)
+- **Toggle de log** con un clic (insert/delete del log del día)
+- Conteo semanal vs meta
+
+### 🎯 Metas anidadas
+- 4 niveles: **Anual → Trimestral → Mensual → Semanal**
+- Progreso 0-100% ajustable con botones `+10` / `-10` o input directo
+- Vinculación opcional a un **hábito** o **proyecto**
+- Estados: activa / completada / abandonada
+
+### 💰 Finanzas (COP)
+- Tarjetas de Ingresos / Gastos / Balance del mes
+- Gráfico SVG de **6 meses** (barras paralelas)
+- **Gastos por categoría** con barras de progreso
+- 10 categorías predeterminadas con emojis
+- Movimientos con descripción, fecha y eliminación rápida
+
+### ⚡ Búsqueda Global
+- Atajo **Ctrl+K** abre modal de búsqueda
+- Búsqueda en tareas + notas vía endpoint AJAX
+- Resultados con tipo y título, navegación con click
+
+### 👤 Perfil y autenticación
+- Registro / login con `password_hash` (bcrypt)
+- Sesiones PHP
+- Edición de perfil con **upload de avatar** (JPG/PNG/WEBP máx 2MB) o URL
+- Cambio de contraseña con verificación de la actual
+- Bio opcional
 
 ---
 
@@ -37,335 +143,404 @@ El proyecto fue desarrollado como trabajo final de la materia **Ingeniería Web 
 
 | Capa | Tecnología |
 |---|---|
-| **Frontend** | HTML5 semántico, CSS3 (Flexbox, Grid, Custom Properties), JavaScript |
-| **Backend** | PHP 8 (programación orientada a objetos) |
-| **Base de Datos** | MySQL con PDO (PHP Data Objects) |
-| **Autenticación** | Sesiones nativas de PHP + password_hash (bcrypt) |
-| **Control de Versiones** | Git + GitHub |
-| **Despliegue** | InfinityFree / Render |
-| **Herramientas** | Visual Studio Code, phpMyAdmin, Chrome DevTools, Lighthouse |
+| **Backend** | PHP 8.4+ (POO, tipado estricto) |
+| **Base de datos** | MySQL 8 / MariaDB 12 con PDO + prepared statements |
+| **Frontend** | HTML5 semántico, CSS3 (Grid, Flexbox, Custom Properties, animaciones), JavaScript vanilla |
+| **Autenticación** | Sesiones PHP + bcrypt |
+| **Audio** | Web Audio API (sin librerías externas) |
+| **Notificaciones** | Notification API nativa del navegador |
+| **Clima** | Open-Meteo (sin API key) |
+| **Spotify** | Embed oficial de open.spotify.com |
+| **Tipografía** | Inter (Google Fonts) |
+| **Control de versiones** | Git + GitHub |
+| **Herramientas** | Visual Studio Code, Chrome DevTools, Lighthouse, phpMyAdmin |
+
+**Sin frameworks ni librerías de JS / CSS externas.** Todo construido desde cero.
 
 ---
 
-## Estructura del Proyecto
+## Estructura del proyecto
 
 ```
-todo-app/
-│
+ordo/
 ├── app/
 │   ├── controllers/
-│   │   ├── AuthController.php         # Registro, login, logout
-│   │   ├── DashboardController.php    # Dashboard con estadísticas
-│   │   ├── TaskController.php         # CRUD de tareas
-│   │   └── NoteController.php         # CRUD de notas
+│   │   ├── AuthController.php          # Login, register, logout
+│   │   ├── DashboardController.php     # Carga widgets activos + data
+│   │   ├── TaskController.php          # CRUD tareas + Kanban + Calendar
+│   │   ├── ProjectController.php       # CRUD proyectos
+│   │   ├── NoteController.php          # CRUD notas + API auto-save
+│   │   ├── ReminderController.php      # CRUD recordatorios + API dueNow
+│   │   ├── HabitController.php         # CRUD hábitos + toggle log
+│   │   ├── GoalController.php          # CRUD metas
+│   │   ├── FinanceController.php       # Movimientos + summary
+│   │   ├── LabelController.php         # CRUD etiquetas
+│   │   ├── UserController.php          # Perfil + upload avatar
+│   │   ├── SearchController.php        # API búsqueda global
+│   │   └── WidgetController.php        # API widgets (reorder, resize, etc.)
 │   │
 │   ├── models/
-│   │   ├── User.php                   # Modelo de usuarios
-│   │   ├── Task.php                   # Modelo de tareas
-│   │   └── Note.php                   # Modelo de notas
+│   │   ├── User.php
+│   │   ├── Task.php           # incluye sub-tareas
+│   │   ├── Project.php
+│   │   ├── Note.php
+│   │   ├── Reminder.php
+│   │   ├── Habit.php          # con streak + heatmap
+│   │   ├── Goal.php           # anidadas
+│   │   ├── Finance.php
+│   │   ├── Label.php
+│   │   ├── Comment.php
+│   │   ├── Activity.php       # log de eventos
+│   │   ├── Markdown.php       # parser MD → HTML
+│   │   ├── UserWidget.php     # widgets del dashboard
+│   │   └── WidgetRegistry.php # catálogo de 14 widgets
 │   │
 │   └── views/
-│       ├── layout.php                 # Layout base HTML5 semántico
-│       ├── login.php                  # Vista de inicio de sesión
-│       ├── register.php               # Vista de registro
-│       ├── dashboard.php              # Vista del dashboard
-│       ├── tasks/
-│       │   ├── index.php              # Listado de tareas
-│       │   ├── create.php             # Formulario crear tarea
-│       │   └── edit.php               # Formulario editar tarea
-│       └── notes/
-│           ├── index.php              # Grid de notas
-│           ├── create.php             # Formulario crear nota
-│           └── edit.php               # Formulario editar nota
-│
-├── public/
-│   ├── css/
-│   │   └── style.css                  # Estilos responsivos (579 líneas)
-│   ├── js/
-│   │   └── app.js                     # Interacciones del cliente
-│   └── index.php                      # Front controller (entrada)
+│       ├── layout.php                   # layout con sidebar colapsable
+│       ├── login.php / register.php     # landing split-screen
+│       ├── dashboard.php                # grid de widgets
+│       ├── profile.php
+│       ├── widgets/                     # 14 partials, uno por widget
+│       │   ├── summary.php
+│       │   ├── priority_tasks.php
+│       │   ├── habits_today.php
+│       │   ├── goals_progress.php
+│       │   ├── calendar.php
+│       │   ├── finance.php
+│       │   ├── recent_notes.php
+│       │   ├── activity.php
+│       │   ├── pomodoro.php
+│       │   ├── quote.php
+│       │   ├── clock.php
+│       │   ├── weather.php
+│       │   ├── spotify.php
+│       │   └── weekly_stats.php
+│       ├── tasks/      (index, board, calendar, create, edit)
+│       ├── projects/   (index, show, create, edit, _form)
+│       ├── notes/      (index, create, edit)
+│       ├── reminders/  (index, create, edit)
+│       ├── habits/     (index, create)
+│       ├── goals/      (index, _form)
+│       ├── finance/    (index, create)
+│       └── labels/     (index, create)
 │
 ├── config/
-│   └── database.php                   # Conexión PDO a MySQL
+│   └── database.php                     # PDO con env vars
+│
+├── public/
+│   ├── index.php                        # Front controller
+│   ├── router.php                       # Router del PHP built-in server
+│   ├── css/style.css                    # ~3000 líneas, dark mode, animaciones
+│   ├── js/app.js                        # ~1200 líneas: drag-drop, search, sounds, WYSIWYG
+│   └── uploads/                         # avatares subidos
 │
 ├── sql/
-│   └── schema.sql                     # Esquema de la base de datos
+│   ├── schema.sql                       # esquema completo
+│   ├── migration_v2.sql                 # labels, sub-tareas, comentarios, activity
+│   ├── migration_v3.sql                 # avatar y bio
+│   ├── migration_v4.sql                 # reminders
+│   ├── migration_v5.sql                 # emoji en notas
+│   ├── migration_v6.sql                 # projects + task.project_id
+│   ├── migration_v7.sql                 # habits + habit_logs
+│   ├── migration_v8.sql                 # goals anidadas
+│   ├── migration_v9.sql                 # finance
+│   ├── migration_v10.sql                # user_widgets
+│   ├── migration_v11.sql                # grid_col / grid_row para drag libre
+│   └── seed_demo.php                    # crea usuario demo completo
 │
-├── router.php                         # Sistema de enrutamiento
-├── .gitignore                         # Archivos ignorados por Git
-└── README.md                          # Documentación del proyecto
+├── router.php                           # router principal de la app
+├── .gitignore
+└── README.md
 ```
 
 ---
 
 ## Arquitectura MVC
 
-El proyecto sigue el patrón **Modelo-Vista-Controlador**:
-
 ```
-                  ┌──────────┐
-    Petición ───▶ │  Router  │ ───▶ public/index.php
-                  └──────────┘
-                        │
-            ┌───────────┼───────────┐
-            ▼           ▼           ▼
-      Controller    Controller   Controller
-      (Auth)        (Task)       (Note)
-            │           │           │
-            ▼           ▼           ▼
-          Model       Model       Model
-      (User.php)   (Task.php)   (Note.php)
-            │           │           │
-            ▼           ▼           ▼
-       ┌─────────────────────────────┐
-       │    MySQL Database (PDO)     │
-       └─────────────────────────────┘
-            │
-            ▼
-          View (HTML5 + CSS3)
+                  ┌──────────────────┐
+   Petición ────▶ │ public/router.php│  (servidor de desarrollo)
+                  └─────────┬────────┘
+                            │
+                  ┌─────────▼────────┐
+                  │ public/index.php │  (front controller)
+                  └─────────┬────────┘
+                            │
+                  ┌─────────▼────────┐
+                  │   router.php     │  (switch por $_GET['url'])
+                  └─────────┬────────┘
+                            │
+            ┌───────────────┼───────────────┐
+            ▼               ▼               ▼
+       Controller     Controller     Controller
+       (Task)         (Habit)        (Widget)
+            │               │               │
+            ▼               ▼               ▼
+          Model           Model           Model
+            │               │               │
+            └───────────────┼───────────────┘
+                            ▼
+                  ┌─────────────────┐
+                  │  MySQL via PDO  │
+                  └─────────────────┘
+                            │
+                            ▼
+                  View (HTML5 + CSS3 + JS)
 ```
 
-### Flujo de una petición
+### Flujo típico
 
-1. El usuario accede a `https://midominio.com/tareas`
-2. `public/index.php` inicia la sesión y carga `router.php`
-3. El router interpreta la URL y despacha al controlador correspondiente
-4. El controlador verifica autenticación, llama al modelo y pasa datos a la vista
-5. La vista renderiza el HTML usando `layout.php` como plantilla base
+1. El usuario va a `/habits`
+2. `public/router.php` redirige a `index.php` con `url=habits`
+3. `router.php` invoca `HabitController::index()`
+4. El controller usa `Habit` model para cargar datos del usuario en sesión
+5. Calcula streaks y logs del heatmap
+6. Pasa todo a `views/habits/index.php` que extiende `layout.php`
+7. La vista renderiza con CSS Grid + animaciones CSS
 
 ---
 
-## Funcionalidades
+## Base de datos
 
-### Autenticación
+**14 tablas relacionadas:**
 
-- Registro de nuevos usuarios con validación de email único
-- Inicio de sesión con verificación de credenciales
-- Cierre de sesión con destrucción de datos de sesión
-- Protección de rutas privadas (redirección al login si no hay sesión)
+| Tabla | Propósito |
+|---|---|
+| `users` | Cuentas con avatar, bio, password hasheada |
+| `tasks` | Tareas con prioridad, estado, fechas, parent_id (sub-tareas), project_id |
+| `projects` | Proyectos con emoji, color, deadline, estado |
+| `notes` | Notas con emoji, color, content (markdown) |
+| `reminders` | Recordatorios con remind_at, sound, fired/acknowledged |
+| `habits` | Hábitos con emoji, color, target_per_week |
+| `habit_logs` | Registros diarios por hábito (UNIQUE habit + date) |
+| `goals` | Metas anidadas con level, progress, linked_habit_id, linked_project_id |
+| `finance_entries` | Movimientos con tipo (income/expense), amount, category, fecha |
+| `finance_categories` | Categorías con emoji, color, tipo |
+| `labels` | Etiquetas personalizables con color |
+| `task_labels` | Tabla puente tarea ↔ etiqueta |
+| `task_comments` | Comentarios por tarea con user_id |
+| `activity_log` | Auditoría de acciones (created/updated/deleted/commented) |
+| `user_widgets` | Layout del dashboard por usuario (key, size, grid_col, grid_row, config JSON) |
 
-### Tareas
+### Migraciones aplicadas
 
-- Crear tareas con título, descripción, prioridad, fecha límite y recordatorio
-- Listar todas las tareas del usuario en una tabla
-- Editar cualquier campo de una tarea existente
-- Eliminar tareas con confirmación
-- Cambiar estado con un checkbox (pendiente ↔ completado)
-- Filtro visual: tareas completadas aparecen atenuadas
-
-### Notas
-
-- Crear notas con título, contenido y color de fondo
-- Visualización en cuadrícula (CSS Grid) tipo tablero
-- 7 colores disponibles: amarillo, azul, verde, rosa, morado, naranja, gris
-- Editar y eliminar notas existentes
-- Ordenadas por fecha de última modificación
-
-### Dashboard
-
-- Tarjetas con contadores: pendientes, en progreso, completadas, total de notas
-- Lista de recordatorios próximos (ordenados por fecha)
-- Últimas 5 tareas creadas con indicador de prioridad
-- Acceso rápido para crear nuevas tareas o notas
-
-### Diseño Responsivo
-
-- Layout adaptable con Flexbox y CSS Grid
-- Menú de navegación colapsable en móviles
-- Tablas con scroll horizontal en pantallas pequeñas
-- Formularios que se reorganizan en una columna en móviles
+| Versión | Cambio |
+|---|---|
+| `schema.sql` | Tablas base |
+| `v2` | Labels + task_labels + sub-tareas (parent_id) + comentarios + activity_log |
+| `v3` | Avatar y bio en users |
+| `v4` | Reminders como entidad propia |
+| `v5` | Emoji por nota |
+| `v6` | Projects + tasks.project_id |
+| `v7` | Habits + habit_logs |
+| `v8` | Goals anidadas con linked_habit/project |
+| `v9` | Finance (categorías + entradas) |
+| `v10` | User_widgets para Dashboard configurable |
+| `v11` | grid_col / grid_row para drag-and-drop libre |
 
 ---
 
-## Base de Datos
+## Sistema de Widgets
 
-El esquema incluye 3 tablas relacionadas:
+El Dashboard es **100 % configurable por usuario**. Cada widget se persiste en la tabla `user_widgets` con:
 
-### Tabla `users`
-| Columna | Tipo | Descripción |
-|---|---|---|
-| id | INT (PK, AUTO_INCREMENT) | Identificador único |
-| name | VARCHAR(100) | Nombre del usuario |
-| email | VARCHAR(150) UNIQUE | Correo electrónico |
-| password | VARCHAR(255) | Contraseña hasheada (bcrypt) |
-| created_at | TIMESTAMP | Fecha de registro |
+- `widget_key` — identificador (`summary`, `priority_tasks`, etc.)
+- `size` — `small` (1×1), `medium` (2×1), `large` (2×2), `wide` (4×1)
+- `grid_col` (1-4), `grid_row` (1+) — posición explícita en el grid
+- `visible` — mostrar / ocultar
+- `config` — JSON para datos extra (ej. URL de Spotify, lat/lon del clima)
 
-### Tabla `tasks`
-| Columna | Tipo | Descripción |
-|---|---|---|
-| id | INT (PK, AUTO_INCREMENT) | Identificador único |
-| user_id | INT (FK → users.id) | Dueño de la tarea |
-| title | VARCHAR(200) | Título de la tarea |
-| description | TEXT | Descripción detallada |
-| status | ENUM(pending, in_progress, completed) | Estado actual |
-| priority | ENUM(low, medium, high) | Nivel de prioridad |
-| due_date | DATE | Fecha límite |
-| reminder_at | DATETIME | Fecha/hora del recordatorio |
-| created_at | TIMESTAMP | Fecha de creación |
-| updated_at | TIMESTAMP | Última modificación |
+### Widgets disponibles (14)
 
-### Tabla `notes`
-| Columna | Tipo | Descripción |
-|---|---|---|
-| id | INT (PK, AUTO_INCREMENT) | Identificador único |
-| user_id | INT (FK → users.id) | Dueño de la nota |
-| title | VARCHAR(200) | Título de la nota |
-| content | TEXT | Contenido |
-| color | VARCHAR(7) | Color hexadecimal de fondo |
-| created_at | TIMESTAMP | Fecha de creación |
-| updated_at | TIMESTAMP | Última modificación |
+| Widget | Función |
+|---|---|
+| ☀️ Resumen del día | Contadores globales |
+| 🔥 Tareas prioritarias | Alta prioridad o vence en ≤ 2 días |
+| 💪 Hábitos de hoy | Toggle directo desde el dashboard |
+| 🎯 Progreso de metas | Barras de % |
+| 📅 Calendario rápido | Mes actual con días marcados |
+| 💰 Finanzas rápidas | Balance mensual (COP) |
+| 📝 Últimas notas | Top 5 editadas |
+| 📊 Actividad reciente | Log de acciones |
+| 🍅 Pomodoro | Timer 25/5/15 con anillo SVG + beep |
+| 💭 Frase del día | Rotativa diaria |
+| 🕐 Reloj | Hora + fecha en vivo (JS) |
+| 🌤️ Clima | Open-Meteo (sin API key), configurable |
+| 🎵 Spotify | Embed de playlist/álbum/track |
+| 📈 Stats semanales | Bar chart tareas completadas 7 días |
 
-Relaciones:
-- `tasks.user_id` → `users.id` (ON DELETE CASCADE)
-- `notes.user_id` → `users.id` (ON DELETE CASCADE)
+### Cómo funciona el drag libre
+
+1. Click en **Editar layout** → widgets se vuelven draggable
+2. Mientras arrastras, un **ghost naranja** muestra la celda destino
+3. Al soltar:
+   - **Celda libre** → widget se coloca ahí (`/widgets/position`)
+   - **Sobre otro widget** → ambos se intercambian (`/widgets/swap`)
+4. Todo se persiste en `user_widgets` automáticamente
 
 ---
 
 ## Seguridad
 
-El proyecto implementa las siguientes medidas de seguridad:
-
 | Medida | Implementación |
 |---|---|
-| **Contraseñas seguras** | `password_hash()` con algoritmo bcrypt (PASSWORD_DEFAULT) |
-| **Prevención SQL Injection** | Consultas preparadas con PDO (prepared statements) |
-| **Prevención XSS** | `htmlspecialchars()` en todas las salidas de datos de usuario |
-| **Protección de rutas** | Verificación de `$_SESSION['user_id']` en cada controlador |
-| **Validación de formularios** | Validación del lado del servidor y atributos HTML5 (`required`, `minlength`) |
-| **Sesiones seguras** | Regeneración implícita al hacer login, destrucción completa al logout |
-| **Confirmación de eliminación** | `confirm()` en JavaScript antes de borrar registros |
-| **Emulación de preparaciones desactivada** | `PDO::ATTR_EMULATE_PREPARES => false` para usar preparaciones nativas de MySQL |
+| Contraseñas hasheadas | `password_hash` con `PASSWORD_DEFAULT` (bcrypt actualmente) |
+| SQL Injection | 100 % prepared statements con PDO + `ATTR_EMULATE_PREPARES => false` |
+| XSS | `htmlspecialchars` en toda salida; `contenteditable` con sanitización en server |
+| Protección de rutas | Verificación de `$_SESSION['user_id']` en cada controller |
+| Validación | Server-side (PHP) + client-side (HTML5 `required`, `minlength`, `type=email`) |
+| Subida de archivos | Validación de mime-type real (`mime_content_type`), límite de 2 MB |
+| Sesiones | `session_destroy` completo en logout |
+| Autorización | Cada query incluye `user_id = ?` para evitar acceso cruzado |
+| CSRF | Confirmación nativa antes de borrar (mejora pendiente: tokens CSRF) |
 
 ---
 
-## Instalación Local
+## Atajos de teclado
 
-### Requisitos previos
+| Atajo | Acción |
+|---|---|
+| `Ctrl + K` | Búsqueda global |
+| `Ctrl + N` | Nueva tarea |
+| `Ctrl + S` | Forzar guardar nota |
+| `Ctrl + B` / `I` / `U` | Bold / Italic / Underline (en editor de notas) |
+| `?` | Panel de atajos |
+| `[` | Toggle sidebar |
+| `T` | Toggle tema dark/light |
+| `Esc` | Cerrar modal |
+| `G` luego `D / T / N / K / C / L` | Ir a Dashboard / Tareas / Notas / Kanban / Calendar / Labels |
 
-- PHP 7.4 o superior
-- MySQL 5.7 / MariaDB 10 o superior
+---
+
+## Instalación local
+
+### Requisitos
+
+- PHP 8.1+ (recomendado 8.4)
+- MySQL 8 o MariaDB 10.5+
 - Git
 
 ### Pasos
 
 ```bash
-# 1. Clonar el repositorio
+# 1. Clonar
 git clone https://github.com/softcoder-sebas/todo-app.git
 cd todo-app
 
-# 2. Importar la base de datos
-mysql -u root -p < sql/schema.sql
-
-# 3. Configurar variables de entorno (opcional)
-export DB_HOST=localhost
-export DB_NAME=todo_app
-export DB_USER=root
-export DB_PASS=tu_password
-
-# 4. Iniciar el servidor de desarrollo
-php -S localhost:8000 -t public/
-
-# 5. Abrir en el navegador
-# http://localhost:8000
+# 2. Crear base de datos y usuario MySQL
+sudo mariadb
 ```
 
-### Configuración alternativa sin variables de entorno
-
-Editar `config/database.php` y cambiar los valores por defecto:
-
-```php
-$host = 'localhost';
-$db   = 'todo_app';
-$user = 'root';
-$pass = 'tu_password';
+Dentro de MariaDB:
+```sql
+CREATE DATABASE todo_app CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'todoapp'@'localhost' IDENTIFIED BY 'todoapp123';
+GRANT ALL PRIVILEGES ON todo_app.* TO 'todoapp'@'localhost';
+FLUSH PRIVILEGES;
+EXIT;
 ```
+
+```bash
+# 3. Importar schema + todas las migraciones
+mariadb -u todoapp -ptodoapp123 todo_app < sql/schema.sql
+for f in sql/migration_v*.sql; do
+  mariadb -u todoapp -ptodoapp123 todo_app < "$f"
+done
+
+# 4. (opcional) Poblar usuario demo
+DB_USER=todoapp DB_PASS=todoapp123 php sql/seed_demo.php
+
+# 5. Levantar el servidor
+php -S localhost:8000 -t public/ public/router.php
+
+# 6. Abrir
+xdg-open http://localhost:8000
+```
+
+Credenciales demo: `demo@ordo.app` / `demo1234`.
 
 ---
 
-## Despliegue en la Nube
+## Despliegue en la nube
 
-La aplicación puede desplegarse en servicios gratuitos con soporte PHP + MySQL:
+### Opción 1: InfinityFree (gratuito, recomendado para entrega académica)
 
-### Opción 1: InfinityFree (recomendado)
+1. Crear cuenta en [infinityfree.com](https://infinityfree.com)
+2. Crear hosting + base de datos MySQL desde el panel
+3. Subir archivos por FTP (FileZilla) a `htdocs/`
+4. Importar `schema.sql` + todas las migraciones desde phpMyAdmin
+5. Editar `config/database.php` con credenciales de InfinityFree
+6. Acceder en `tu-sitio.epizy.com`
 
-1. Crear cuenta en [InfinityFree](https://infinityfree.com)
-2. Crear un nuevo hosting
-3. Subir los archivos por FTP o usando el File Manager
-4. Crear la base de datos MySQL desde el panel de control
-5. Importar `sql/schema.sql` desde phpMyAdmin
-6. Actualizar `config/database.php` con las credenciales de InfinityFree
-7. El dominio será `tuaplicacion.epizy.com` o similar
+### Opción 2: Render + PlanetScale / Clever Cloud MySQL
 
-### Opción 2: Render + PlanetScale
-
-1. Crear cuenta en [Render](https://render.com) (Web Service)
-2. Crear base de datos gratuita en [PlanetScale](https://planetscale.com)
-3. Conectar el repositorio de GitHub para despliegue automático
-4. Configurar variables de entorno en el dashboard de Render
+1. Crear Web Service en [render.com](https://render.com) conectado al repo
+2. Crear MySQL gratuito en PlanetScale o Clever Cloud
+3. Configurar variables de entorno: `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`
+4. Build command: ninguno; Start command: `php -S 0.0.0.0:$PORT -t public/ public/router.php`
 
 ---
 
-## Control de Versiones
-
-El proyecto utiliza **Git** con **GitHub** para el control de versiones.
-
-### Historial de commits
-
-El desarrollo se realizó de forma incremental con commits atómicos:
-
-```
-docs: agregar autores Sebastian Revelo y Jose Perez
-docs: README con documentación del proyecto
-feat: JS para interacción cliente y auto-dismiss de mensajes
-feat: CSS con diseño Notion, Flexbox, responsive, colores y notas grid
-feat: vista formulario editar nota con selector de color
-feat: vista formulario crear nota con selector de color
-feat: vista listado de notas tipo grid con colores
-feat: vista formulario editar tarea
-feat: vista formulario crear tarea
-feat: vista listado de tareas con tabla y toggle completado
-feat: vista dashboard con stats, recordatorios y tareas recientes
-feat: vista de registro
-feat: vista de login
-feat: layout base con HTML5 semántico y navegación
-feat: DashboardController con resumen de tareas, notas y recordatorios
-feat: NoteController con CRUD completo
-feat: TaskController con CRUD completo + toggle status
-feat: AuthController con register, login, logout y validaciones
-feat: modelo Note con CRUD y contador
-feat: modelo Task con CRUD, toggleStatus, contadores y recordatorios
-feat: modelo User con findByEmail, findById, create
-feat: router y front controller con rutas para auth, tasks y notes
-feat: conexión MySQL con PDO usando variables de entorno
-feat: agregar schema SQL con tablas users, tasks, notes
-chore: inicializar repo con .gitignore
-```
+## Control de versiones
 
 **Repositorio:** [github.com/softcoder-sebas/todo-app](https://github.com/softcoder-sebas/todo-app)
 
+Más de **80 commits** atómicos siguiendo convenciones de Conventional Commits:
+
+- `feat:` nueva funcionalidad
+- `fix:` corrección de bugs
+- `feat(ui):` cambios visuales
+- `feat(db):` migraciones de BD
+- `chore:` mantenimiento
+- `docs:` documentación
+
+### Fases del desarrollo
+
+| Fase | Funcionalidades |
+|---|---|
+| **1. Base MVC** | Auth, sesiones, schema inicial, layout |
+| **2. CRUDs core** | Tasks, Notes, Reminders, Labels |
+| **3. UI/UX** | Sidebar, dark mode, búsqueda global Ctrl+K, atajos de teclado |
+| **4. Notes WYSIWYG** | Editor inline tipo Notion, emoji picker, embeds |
+| **5. Productividad** | Projects, Habits con heatmap, Goals anidadas, Finance (COP) |
+| **6. Dashboard widgets** | 14 widgets configurables con drag-and-drop libre |
+| **7. Demo seed** | Usuario de prueba completo |
+
 ---
 
-## Capturas de Pantalla
+## Roadmap futuro
 
-> *Insertar aquí las capturas requeridas por la guía de laboratorio:*
->
-> - [ ] Estructura semántica HTML5 en el navegador
-> - [ ] Diseño responsivo en PC y móvil (Chrome DevTools)
-> - [ ] Formulario de login y dashboard tras inicio de sesión
-> - [ ] Conexión a base de datos y registros en phpMyAdmin
-> - [ ] CRUD de tareas con tabla y botones Editar/Eliminar
-> - [ ] Reporte de Lighthouse con puntuaciones
-> - [ ] Repositorio en GitHub con README y commits
-> - [ ] Sitio desplegado en la nube
+Decididos a NO implementar en esta versión (fuera de scope para el lab):
+
+- IA para sugerir prioridades / generar resúmenes
+- Colaboración multi-usuario en tiempo real (WebSockets)
+- Sincronización offline (Service Workers + IndexedDB)
+- Marketplace de widgets de terceros
+- CRM y módulo de contactos
+- Automatizaciones tipo Zapier
 
 ---
 
 ## Autores
 
-- **Sebastián Revelo**
-- **José Pérez**
+| Nombre | Rol |
+|---|---|
+| **Sebastián Revelo** ([@softcoder-sebas](https://github.com/softcoder-sebas)) | Full-stack — backend, BD, integraciones |
+| **José Pérez** | Full-stack — frontend, UI, testing |
 
-**Materia:** Ingeniería Web II  
-**Universidad:** [Nombre de la universidad]  
-**Docente:** Ing. John Hernández  
-**Fecha:** Junio 2025
+**Materia:** Ingeniería Web II
+**Universidad:** Universidad Manuela Beltrán (UMB)
+**Docente:** Ing. John Hernández
+**Año:** 2025
+
+---
+
+## Licencia
+
+MIT — Libre uso académico y personal. Si lo usas como base para algo, una mención en el README sería genial.
+
+---
+
+<p align="center">
+  Hecho con ☕ y mucho <code>htmlspecialchars()</code>
+</p>
