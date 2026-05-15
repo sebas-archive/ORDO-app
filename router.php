@@ -31,6 +31,19 @@ switch ($request) {
         $ctrl->logout();
         break;
 
+    // ── Profile ─────────────────────────────────
+    case 'profile':
+        require_once __DIR__ . '/app/controllers/UserController.php';
+        $ctrl = new UserController();
+        $ctrl->profile();
+        break;
+
+    case 'profile/update':
+        require_once __DIR__ . '/app/controllers/UserController.php';
+        $ctrl = new UserController();
+        $ctrl->update($_POST);
+        break;
+
     // ── Dashboard ───────────────────────────────
     case 'dashboard':
         require_once __DIR__ . '/app/controllers/DashboardController.php';

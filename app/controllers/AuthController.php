@@ -32,8 +32,10 @@ class AuthController
         $user = $this->userModel->findByEmail($email);
 
         if ($user && password_verify($password, $user['password'])) {
-            $_SESSION['user_id'] = $user['id'];
-            $_SESSION['user_name'] = $user['name'];
+            $_SESSION['user_id']    = $user['id'];
+            $_SESSION['user_name']  = $user['name'];
+            $_SESSION['user_avatar'] = $user['avatar'] ?? null;
+            $_SESSION['user_avatar_loaded'] = true;
             header('Location: /dashboard');
             exit;
         }
