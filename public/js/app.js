@@ -136,7 +136,7 @@
             return;
         }
         if (lastKey === 'g' && (now - lastKeyTime) < 1200) {
-            const routes = { d: '/dashboard', t: '/tasks', n: '/notes', k: '/tasks/board', c: '/tasks/calendar', l: '/labels', p: '/templates' };
+            const routes = { d: '/dashboard', t: '/tasks', n: '/notes', k: '/tasks/board', c: '/tasks/calendar', l: '/labels' };
             if (routes[k]) {
                 e.preventDefault();
                 window.location.href = routes[k];
