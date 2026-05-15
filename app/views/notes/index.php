@@ -1,4 +1,7 @@
-<?php ob_start(); ?>
+<?php
+require_once __DIR__ . '/../../models/Markdown.php';
+ob_start();
+?>
 
 <section class="page-header">
     <h2>Mis Notas</h2>
@@ -15,14 +18,14 @@
         <?php foreach ($notes as $note): ?>
         <article class="note-card" style="background-color: <?= htmlspecialchars($note['color']) ?>">
             <h3><?= htmlspecialchars($note['title']) ?></h3>
-            <p><?= nl2br(htmlspecialchars($note['content'] ?? '')) ?></p>
+            <div class="note-content"><?= Markdown::toHtml($note['content'] ?? '') ?></div>
             <footer class="note-footer">
                 <small><?= date('d/m/Y H:i', strtotime($note['updated_at'])) ?></small>
                 <div class="actions">
                     <a href="/notes/edit?id=<?= $note['id'] ?>" class="btn-sm">Editar</a>
                     <a href="/notes/delete?id=<?= $note['id'] ?>"
                        class="btn-sm btn-danger"
-                       onclick="return confirm('¿Eliminar esta nota?')">Eliminar</a>
+                       onclick="return confirm('¿Eliminar?')">×</a>
                 </div>
             </footer>
         </article>
