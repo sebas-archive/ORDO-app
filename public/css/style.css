@@ -985,6 +985,135 @@ table input[type="checkbox"]:hover { border-color: var(--success); }
     flex-shrink: 0;
 }
 
+/* ── Editor Toolbar ────────────────────────────── */
+.editor-toolbar {
+    display: flex;
+    align-items: center;
+    gap: .15rem;
+    padding: .3rem .35rem;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    border-bottom: none;
+    flex-wrap: wrap;
+}
+
+.editor-toolbar + textarea {
+    border-radius: 0 0 var(--radius-sm) var(--radius-sm) !important;
+    border-top: none !important;
+    font-family: 'SF Mono', 'Monaco', 'Menlo', 'Consolas', monospace !important;
+    font-size: .85rem !important;
+    line-height: 1.65 !important;
+}
+
+.editor-toolbar button {
+    background: transparent;
+    border: none;
+    color: var(--text-2);
+    padding: .35rem .5rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: .8rem;
+    font-family: inherit;
+    min-width: 30px;
+    transition: all var(--transition);
+}
+
+.editor-toolbar button:hover {
+    background: var(--surface);
+    color: var(--text);
+}
+
+.toolbar-sep {
+    width: 1px;
+    height: 18px;
+    background: var(--border);
+    margin: 0 .15rem;
+}
+
+/* ── Markdown content rendered ─────────────────── */
+.note-content {
+    flex: 1;
+    font-size: .82rem;
+    line-height: 1.5;
+    color: #1f2937;
+    overflow: hidden;
+}
+
+.note-content h1, .note-content h2, .note-content h3 {
+    margin: .35rem 0 .25rem;
+    color: #111;
+}
+
+.note-content h1 { font-size: 1.05rem; }
+.note-content h2 { font-size: .95rem; }
+.note-content h3 { font-size: .88rem; }
+
+.note-content p {
+    margin: .2rem 0;
+}
+
+.note-content ul, .note-content ol {
+    padding-left: 1.1rem;
+    margin: .25rem 0;
+}
+
+.note-content ul.md-check {
+    list-style: none;
+    padding-left: 0;
+}
+
+.note-content ul.md-check li {
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+}
+
+.note-content li { margin: .1rem 0; }
+
+.note-content code {
+    background: rgba(0,0,0,.08);
+    padding: .05rem .3rem;
+    border-radius: 4px;
+    font-family: 'SF Mono', monospace;
+    font-size: .78rem;
+}
+
+.note-content pre {
+    background: rgba(0,0,0,.07);
+    padding: .55rem .75rem;
+    border-radius: 6px;
+    overflow-x: auto;
+    margin: .35rem 0;
+}
+
+.note-content pre code {
+    background: transparent;
+    padding: 0;
+    font-size: .75rem;
+}
+
+.note-content blockquote {
+    border-left: 3px solid rgba(0,0,0,.2);
+    padding-left: .65rem;
+    color: rgba(0,0,0,.7);
+    margin: .35rem 0;
+    font-style: italic;
+}
+
+.note-content hr {
+    border: none;
+    border-top: 1px solid rgba(0,0,0,.15);
+    margin: .5rem 0;
+}
+
+.note-content a {
+    color: #1d4ed8;
+    text-decoration: underline;
+}
+
+.note-content del { opacity: .6; }
+
 /* ── View Switcher ─────────────────────────────── */
 .view-switcher {
     display: flex;

@@ -136,6 +136,64 @@
         }, 3000);
     }
 
+    // ── Editor Toolbar (Markdown) ────────────────
+    document.querySelectorAll('.editor-toolbar').forEach(bar => {
+        const targetId = bar.dataset.target;
+        const ta = document.getElementById(targetId);
+        if (!ta) return;
+
+        const wrap = (before, after = before) => {
+            const { selectionStart: s, selectionEnd: e, value: v } = ta;
+            const sel = v.slice(s, e) || 'texto';
+            ta.value = v.slice(0, s) + before + sel + after + v.slice(e);
+            ta.focus();
+            ta.setSelectionRange(s + before.length, s + before.length + sel.length);
+        };
+
+        const prefixLine = (prefix) => {
+            const { selectionStart: s, value: v } = ta;
+            const lineStart = v.lastIndexOf('\n', s - 1) + 1;
+            const lineEnd = v.indexOf('\n', s);
+            const end = lineEnd === -1 ? v.length : lineEnd;
+            const line = v.slice(lineStart, end);
+            const newLine = prefix + line;
+            ta.value = v.slice(0, lineStart) + newLine + v.slice(end);
+            ta.focus();
+            ta.setSelectionRange(lineStart + prefix.length, lineStart + newLine.length);
+        };
+
+        const insertAt = (txt) => {
+            const { selectionStart: s, value: v } = ta;
+            ta.value = v.slice(0, s) + txt + v.slice(s);
+            ta.focus();
+            ta.setSelectionRange(s + txt.length, s + txt.length);
+        };
+
+        bar.addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-md]');
+            if (!btn) return;
+            e.preventDefault();
+            const action = btn.dataset.md;
+
+            switch (action) {
+                case 'bold':      wrap('**'); break;
+                case 'italic':    wrap('_');  break;
+                case 'strike':    wrap('~~'); break;
+                case 'code':      wrap('`');  break;
+                case 'h1':        prefixLine('# ');  break;
+                case 'h2':        prefixLine('## '); break;
+                case 'h3':        prefixLine('### ');break;
+                case 'ul':        prefixLine('- ');  break;
+                case 'ol':        prefixLine('1. '); break;
+                case 'check':     prefixLine('- [ ] '); break;
+                case 'quote':     prefixLine('> ');  break;
+                case 'codeblock': insertAt('\n```\ncódigo\n```\n'); break;
+                case 'hr':        insertAt('\n---\n'); break;
+                case 'link':      wrap('[', '](https://)'); break;
+            }
+        });
+    });
+
     // ── Kanban Drag & Drop ───────────────────────
     const kanban = document.getElementById('kanban');
     if (kanban) {
