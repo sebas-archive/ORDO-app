@@ -112,6 +112,13 @@ switch ($request) {
         $ctrl->delete($_GET['id'] ?? 0);
         break;
 
+    // ── Search (AJAX, devuelve JSON) ────────────
+    case 'search':
+        require_once __DIR__ . '/app/controllers/SearchController.php';
+        $ctrl = new SearchController();
+        $ctrl->query($_GET['q'] ?? '');
+        break;
+
     // ── Default ─────────────────────────────────
     default:
         header('Location: /dashboard');
