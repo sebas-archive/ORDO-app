@@ -230,6 +230,29 @@ switch ($request) {
         $ctrl->apiAck((int)($_GET['id'] ?? 0));
         break;
 
+    // ── Finance ─────────────────────────────────
+    case 'finance':
+        require_once __DIR__ . '/app/controllers/FinanceController.php';
+        $ctrl = new FinanceController();
+        $ctrl->index();
+        break;
+
+    case 'finance/create':
+        require_once __DIR__ . '/app/controllers/FinanceController.php';
+        $ctrl = new FinanceController();
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $ctrl->store($_POST);
+        } else {
+            $ctrl->create();
+        }
+        break;
+
+    case 'finance/delete':
+        require_once __DIR__ . '/app/controllers/FinanceController.php';
+        $ctrl = new FinanceController();
+        $ctrl->delete((int)($_GET['id'] ?? 0));
+        break;
+
     // ── Goals ───────────────────────────────────
     case 'goals':
         require_once __DIR__ . '/app/controllers/GoalController.php';
