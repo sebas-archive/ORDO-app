@@ -153,6 +153,19 @@ switch ($request) {
         $ctrl->delete($_GET['id'] ?? 0);
         break;
 
+    // ── Templates ───────────────────────────────
+    case 'templates':
+        require_once __DIR__ . '/app/controllers/TemplateController.php';
+        $ctrl = new TemplateController();
+        $ctrl->index();
+        break;
+
+    case 'templates/use':
+        require_once __DIR__ . '/app/controllers/TemplateController.php';
+        $ctrl = new TemplateController();
+        $ctrl->use($_GET['id'] ?? '');
+        break;
+
     // ── Search (AJAX, devuelve JSON) ────────────
     case 'search':
         require_once __DIR__ . '/app/controllers/SearchController.php';

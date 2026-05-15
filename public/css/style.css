@@ -985,6 +985,64 @@ table input[type="checkbox"]:hover { border-color: var(--success); }
     flex-shrink: 0;
 }
 
+/* ── Templates Grid ────────────────────────────── */
+.page-subtitle {
+    color: var(--muted);
+    font-size: .85rem;
+    margin-top: .15rem;
+}
+
+.templates-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+    animation: fadeUp .4s var(--transition);
+}
+
+.template-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: all var(--transition);
+}
+
+.template-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow);
+    border-color: var(--border-2);
+}
+
+.template-cover {
+    height: 90px;
+    display: grid;
+    place-items: center;
+    font-size: 2.5rem;
+}
+
+.template-body {
+    padding: 1rem 1.15rem .55rem;
+    flex: 1;
+}
+
+.template-body h3 {
+    font-size: .95rem;
+    font-weight: 650;
+    margin-bottom: .25rem;
+}
+
+.template-body p {
+    font-size: .8rem;
+    color: var(--muted);
+    line-height: 1.45;
+}
+
+.template-foot {
+    padding: .6rem 1.15rem 1.15rem;
+}
+
 /* ── Editor Toolbar ────────────────────────────── */
 .editor-toolbar {
     display: flex;
