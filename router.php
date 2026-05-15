@@ -371,6 +371,14 @@ switch ($request) {
         require_once __DIR__ . '/app/controllers/WidgetController.php';
         (new WidgetController())->resize();
         break;
+    case 'widgets/position':
+        require_once __DIR__ . '/app/controllers/WidgetController.php';
+        (new WidgetController())->setPosition();
+        break;
+    case 'widgets/swap':
+        require_once __DIR__ . '/app/controllers/WidgetController.php';
+        (new WidgetController())->swap();
+        break;
     case 'widgets/remove':
         require_once __DIR__ . '/app/controllers/WidgetController.php';
         (new WidgetController())->remove();

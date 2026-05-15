@@ -40,6 +40,29 @@ class WidgetController
         echo json_encode(['ok' => $ok]);
     }
 
+    public function setPosition(): void
+    {
+        $payload = json_decode(file_get_contents('php://input'), true) ?? [];
+        $ok = $this->model->setPosition(
+            $_SESSION['user_id'],
+            $payload['key'] ?? '',
+            (int)($payload['col'] ?? 1),
+            (int)($payload['row'] ?? 1)
+        );
+        echo json_encode(['ok' => $ok]);
+    }
+
+    public function swap(): void
+    {
+        $payload = json_decode(file_get_contents('php://input'), true) ?? [];
+        $ok = $this->model->swapPositions(
+            $_SESSION['user_id'],
+            $payload['a'] ?? '',
+            $payload['b'] ?? ''
+        );
+        echo json_encode(['ok' => $ok]);
+    }
+
     public function remove(): void
     {
         $payload = json_decode(file_get_contents('php://input'), true) ?? [];
