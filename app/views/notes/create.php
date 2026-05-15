@@ -1,13 +1,28 @@
 <?php ob_start(); ?>
 
 <section class="page-header">
-    <h2>Nueva Nota</h2>
+    <h2>Nueva nota</h2>
     <a href="/notes" class="btn-sm">← Volver</a>
 </section>
 
 <form method="POST" action="/notes/create" class="form-card">
-    <label for="title">Título</label>
-    <input type="text" name="title" id="title" required autofocus>
+
+    <!-- Cabecera tipo Notion: emoji + título -->
+    <div class="note-head-input">
+        <div class="emoji-picker-wrap">
+            <button type="button" class="emoji-btn" id="emojiBtn" data-emoji="📝">📝</button>
+            <input type="hidden" name="emoji" id="emojiInput" value="📝">
+            <div class="emoji-picker" id="emojiPicker" hidden>
+                <?php
+                $emojis = ['📝','📌','💡','✅','🚀','🎯','📊','🐛','🌟','📅','💻','📚','🔥','⚡','🎨','🎵','🍕','☕','🌙','🏠','💼','📖','✏️','🗒️','📁','🔖'];
+                foreach ($emojis as $e): ?>
+                    <button type="button" class="emoji-cell" data-emoji="<?= $e ?>"><?= $e ?></button>
+                <?php endforeach; ?>
+            </div>
+        </div>
+        <input type="text" name="title" id="title" required autofocus
+               placeholder="Sin título" class="note-title-input">
+    </div>
 
     <label for="content">Contenido</label>
 
@@ -33,10 +48,11 @@
 
     <textarea name="content" id="content" rows="14" placeholder="Empieza a escribir... Usa **negrita**, # títulos, - listas, ```código```..."></textarea>
 
-    <label for="color">Color</label>
+    <label for="color">Color de portada</label>
     <div class="color-picker">
         <?php
         $colors = [
+            '#ffffff' => 'Blanco',
             '#fef9c3' => 'Amarillo',
             '#dbeafe' => 'Azul',
             '#dcfce7' => 'Verde',
@@ -48,8 +64,8 @@
         foreach ($colors as $hex => $name): ?>
             <label class="color-option" title="<?= $name ?>">
                 <input type="radio" name="color" value="<?= $hex ?>"
-                       <?= $hex === '#fef9c3' ? 'checked' : '' ?>>
-                <span style="background-color: <?= $hex ?>"></span>
+                       <?= $hex === '#ffffff' ? 'checked' : '' ?>>
+                <span style="background-color: <?= $hex ?>; border: 1px solid #e5e5e5;"></span>
             </label>
         <?php endforeach; ?>
     </div>

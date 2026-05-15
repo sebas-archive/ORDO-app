@@ -22,11 +22,28 @@ class NoteController
         }
     }
 
+    /** Vista tipo Notion: lista lateral + página activa */
     public function index(): void
     {
         $notes = $this->noteModel->allByUser($_SESSION['user_id']);
+
+        // Nota activa: ?id=X o la primera disponible
+        $activeId   = (int) ($_GET['id'] ?? 0);
+        $activeNote = null;
+        if ($activeId) {
+            $activeNote = $this->noteModel->findById($activeId);
+            // Seguridad: solo ver notas propias
+            if ($activeNote && $activeNote['user_id'] != $_SESSION['user_id']) {
+                $activeNote = null;
+            }
+        }
+        if (!$activeNote && !empty($notes)) {
+            $activeNote = $this->noteModel->findById($notes[0]['id']);
+        }
+
         $message = $_SESSION['message'] ?? null;
         unset($_SESSION['message']);
+
         require_once __DIR__ . '/../views/notes/index.php';
     }
 
@@ -37,9 +54,9 @@ class NoteController
 
     public function store(array $data): void
     {
-        $this->noteModel->create($data, $_SESSION['user_id']);
+        $id = $this->noteModel->create($data, $_SESSION['user_id']);
         $_SESSION['message'] = 'Nota creada.';
-        header('Location: /notes');
+        header('Location: /notes?id=' . $id);
         exit;
     }
 
@@ -53,7 +70,7 @@ class NoteController
     {
         $this->noteModel->update($id, $data);
         $_SESSION['message'] = 'Nota actualizada.';
-        header('Location: /notes');
+        header('Location: /notes?id=' . $id);
         exit;
     }
 
