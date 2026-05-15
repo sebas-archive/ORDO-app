@@ -2,19 +2,25 @@
 
 require_once __DIR__ . '/../models/Task.php';
 require_once __DIR__ . '/../models/Label.php';
+require_once __DIR__ . '/../models/Comment.php';
+require_once __DIR__ . '/../models/Activity.php';
 require_once __DIR__ . '/../../config/database.php';
 
 class TaskController
 {
     private $taskModel;
     private $labelModel;
+    private $commentModel;
+    private $activity;
 
     public function __construct()
     {
         global $conn;
         $this->authCheck();
-        $this->taskModel  = new Task($conn);
-        $this->labelModel = new Label($conn);
+        $this->taskModel    = new Task($conn);
+        $this->labelModel   = new Label($conn);
+        $this->commentModel = new Comment($conn);
+        $this->activity     = new Activity($conn);
     }
 
     private function authCheck(): void
@@ -81,8 +87,10 @@ class TaskController
         if (!empty($data['labels'])) {
             $this->labelModel->attachToTask($taskId, $data['labels']);
         }
+        $this->activity->log($_SESSION['user_id'], 'task', $taskId, 'created', $data['title']);
         $_SESSION['message'] = 'Tarea creada.';
-        header('Location: /tasks');
+        $back = !empty($data['parent_id']) ? '/tasks/edit?id=' . (int)$data['parent_id'] : '/tasks';
+        header("Location: $back");
         exit;
     }
 
@@ -92,6 +100,7 @@ class TaskController
         $labels        = $this->labelModel->allByUser($_SESSION['user_id']);
         $taskLabels    = array_column($this->labelModel->getByTask($id), 'id');
         $subtasks      = $this->taskModel->subtasks($id);
+        $comments      = $this->commentModel->byTask($id);
         require_once __DIR__ . '/../views/tasks/edit.php';
     }
 
@@ -99,6 +108,7 @@ class TaskController
     {
         $this->taskModel->update($id, $data);
         $this->labelModel->attachToTask($id, $data['labels'] ?? []);
+        $this->activity->log($_SESSION['user_id'], 'task', $id, 'updated', $data['title']);
         $_SESSION['message'] = 'Tarea actualizada.';
         header('Location: /tasks');
         exit;
@@ -106,7 +116,11 @@ class TaskController
 
     public function delete(int $id): void
     {
+        $task = $this->taskModel->findById($id);
         $this->taskModel->delete($id);
+        if ($task) {
+            $this->activity->log($_SESSION['user_id'], 'task', $id, 'deleted', $task['title']);
+        }
         $_SESSION['message'] = 'Tarea eliminada.';
         header('Location: /tasks');
         exit;
@@ -115,7 +129,26 @@ class TaskController
     public function toggleStatus(int $id): void
     {
         $this->taskModel->toggleStatus($id);
+        $task = $this->taskModel->findById($id);
+        if ($task) {
+            $this->activity->log($_SESSION['user_id'], 'task', $id, 'status_changed', $task['status']);
+        }
         header('Location: /tasks');
+        exit;
+    }
+
+    public function addComment(int $taskId, string $body): void
+    {
+        $this->commentModel->create($taskId, $_SESSION['user_id'], $body);
+        $this->activity->log($_SESSION['user_id'], 'task', $taskId, 'commented', mb_substr($body, 0, 60));
+        header("Location: /tasks/edit?id=$taskId");
+        exit;
+    }
+
+    public function deleteComment(int $taskId, int $commentId): void
+    {
+        $this->commentModel->delete($commentId, $_SESSION['user_id']);
+        header("Location: /tasks/edit?id=$taskId");
         exit;
     }
 

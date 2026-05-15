@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../models/Task.php';
 require_once __DIR__ . '/../models/Note.php';
+require_once __DIR__ . '/../models/Activity.php';
 require_once __DIR__ . '/../../config/database.php';
 
 class DashboardController
@@ -17,15 +18,16 @@ class DashboardController
     public function index(): void
     {
         global $conn;
-        $taskModel = new Task($conn);
-        $noteModel = new Note($conn);
-        $userId = $_SESSION['user_id'];
+        $taskModel  = new Task($conn);
+        $noteModel  = new Note($conn);
+        $activity   = new Activity($conn);
+        $userId     = $_SESSION['user_id'];
 
         $taskCounts   = $taskModel->countByStatus($userId);
         $noteCount    = $noteModel->countByUser($userId);
-        $recentTasks  = $taskModel->allByUser($userId);
-        $recentTasks  = array_slice($recentTasks, 0, 5);
+        $recentTasks  = array_slice($taskModel->allByUser($userId), 0, 5);
         $reminders    = $taskModel->upcomingReminders($userId);
+        $activities   = $activity->recent($userId, 8);
 
         require_once __DIR__ . '/../views/dashboard.php';
     }

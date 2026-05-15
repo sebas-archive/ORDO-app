@@ -96,6 +96,18 @@ switch ($request) {
         $ctrl->moveStatus();
         break;
 
+    case 'tasks/comment':
+        require_once __DIR__ . '/app/controllers/TaskController.php';
+        $ctrl = new TaskController();
+        $ctrl->addComment((int)($_POST['task_id'] ?? 0), $_POST['body'] ?? '');
+        break;
+
+    case 'tasks/comment/delete':
+        require_once __DIR__ . '/app/controllers/TaskController.php';
+        $ctrl = new TaskController();
+        $ctrl->deleteComment((int)($_GET['task_id'] ?? 0), (int)($_GET['id'] ?? 0));
+        break;
+
     // ── Labels ──────────────────────────────────
     case 'labels':
         require_once __DIR__ . '/app/controllers/LabelController.php';
