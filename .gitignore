@@ -1,0 +1,12 @@
+*.pdf
+*.log
+.env
+.DS_Store
+Thumbs.db
+/vendor/
+/node_modules/
+*.sqlite
+.idea/
+.vscode/
+*.zip
+*.tar.gz
