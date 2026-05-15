@@ -331,12 +331,18 @@
 
         editBtn?.addEventListener('click', () => setEditingMode(!editing));
 
-        // ─── Resize ciclar tamaño ──────────────
+        // ─── Resize ciclar tamaño (solo en modo edición) ──────
         grid.addEventListener('click', async (e) => {
             const resizeBtn = e.target.closest('[data-resize]');
             const removeBtn = e.target.closest('[data-remove]');
             const w = e.target.closest('.widget');
             if (!w) return;
+
+            // Las acciones de edición solo funcionan en modo edición
+            if ((resizeBtn || removeBtn) && !editing) {
+                e.preventDefault();
+                return;
+            }
 
             if (resizeBtn) {
                 const SIZE_SPAN = { small:[1,1], medium:[2,1], large:[2,2], wide:[4,1] };
@@ -347,7 +353,10 @@
                 w.classList.add('widget-' + next);
 
                 const [cs, rs] = SIZE_SPAN[next] || [1,1];
-                w.style.gridColumn = `${w.dataset.col} / span ${cs}`;
+                let col = +w.dataset.col;
+                if (col + cs - 1 > 4) col = 5 - cs;
+                w.dataset.col = col;
+                w.style.gridColumn = `${col} / span ${cs}`;
                 w.style.gridRow    = `${w.dataset.row} / span ${rs}`;
 
                 await fetch('/widgets/resize', {

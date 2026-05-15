@@ -1027,14 +1027,21 @@ kbd {
     display: flex;
     gap: .15rem;
     opacity: 0;
-    transition: opacity var(--transition);
+    pointer-events: none;
+    transform: translateY(-2px);
+    transition: opacity var(--transition), transform var(--transition);
 }
 
-.widget:hover .widget-actions { opacity: 1; }
+/* Solo en modo edición se muestran y son clickeables */
+.is-editing .widget .widget-actions {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+}
 
 .widget-action {
-    background: transparent;
-    border: none;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
     color: var(--muted);
     padding: .25rem;
     border-radius: 5px;
@@ -1046,7 +1053,9 @@ kbd {
 
 .widget-action:hover {
     color: var(--text);
-    background: var(--surface-2);
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
 }
 
 .widget-body {
@@ -1530,6 +1539,125 @@ kbd {
     font-size: .65rem;
     color: var(--muted);
     font-weight: 600;
+}
+
+/* ────────────────────────────────────────────────
+   Adaptive content por tamaño del widget
+   Las listas, fuentes y layouts se ajustan según
+   .widget-small / -medium / -large / -wide
+   ──────────────────────────────────────────────── */
+
+/* ─ Summary stats: se reorganizan según el ancho ─ */
+.widget-small  .widget-stat-row { grid-template-columns: repeat(2, 1fr); gap: .55rem; }
+.widget-small  .widget-stat-num { font-size: 1.2rem; }
+.widget-small  .widget-stat-label { font-size: .6rem; }
+.widget-small  .widget-stat:nth-child(n+5) { display: none; }
+
+.widget-medium .widget-stat-row { grid-template-columns: repeat(3, 1fr); gap: .75rem; }
+.widget-medium .widget-stat-num { font-size: 1.4rem; }
+.widget-medium .widget-stat:nth-child(n+7) { display: none; }
+
+.widget-large  .widget-stat-row { grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.widget-large  .widget-stat-num { font-size: 1.8rem; }
+
+.widget-wide   .widget-stat-row { grid-template-columns: repeat(6, 1fr); gap: 1rem; }
+
+/* ─ Listas (tasks, notes, habits, goals, activity) ─ */
+.widget-small  .widget-task-list li:nth-child(n+4),
+.widget-small  .widget-notes-list li:nth-child(n+4),
+.widget-small  .widget-habit-list li:nth-child(n+4),
+.widget-small  .widget-goals-list li:nth-child(n+3),
+.widget-small  .widget-activity-list li:nth-child(n+4) { display: none; }
+
+.widget-medium .widget-task-list li:nth-child(n+5),
+.widget-medium .widget-notes-list li:nth-child(n+5),
+.widget-medium .widget-habit-list li:nth-child(n+5),
+.widget-medium .widget-goals-list li:nth-child(n+4),
+.widget-medium .widget-activity-list li:nth-child(n+5) { display: none; }
+
+.widget-wide   .widget-task-list li:nth-child(n+6),
+.widget-wide   .widget-notes-list li:nth-child(n+6),
+.widget-wide   .widget-habit-list li:nth-child(n+6),
+.widget-wide   .widget-goals-list li:nth-child(n+5),
+.widget-wide   .widget-activity-list li:nth-child(n+6) { display: none; }
+
+/* large (2x2) muestra todo lo disponible — sin truncar */
+
+/* ─ Wide: listas en 2 columnas para aprovechar el ancho ─ */
+.widget-wide .widget-task-list,
+.widget-wide .widget-notes-list,
+.widget-wide .widget-habit-list,
+.widget-wide .widget-goals-list,
+.widget-wide .widget-activity-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .2rem .75rem;
+}
+
+/* ─ Clock: tipografía ajustada según tamaño ─ */
+.widget-small  .wc-time { font-size: 1.5rem; }
+.widget-small  .wc-date { font-size: .65rem; }
+.widget-small  .widget-clock { padding: .35rem 0; }
+.widget-medium .wc-time { font-size: 2.6rem; }
+.widget-large  .wc-time { font-size: 3.4rem; }
+.widget-wide   .wc-time { font-size: 3rem; }
+.widget-wide   .widget-clock { flex-direction: row; gap: 1rem; }
+
+/* ─ Pomodoro: círculo escalable ─ */
+.widget-small  .wp-circle { width: 70px; height: 70px; }
+.widget-small  .wp-time   { font-size: .9rem; }
+.widget-large  .wp-circle { width: 130px; height: 130px; }
+.widget-large  .wp-time   { font-size: 1.5rem; }
+.widget-wide   .wp-circle { width: 100px; height: 100px; }
+
+/* ─ Quote ─ */
+.widget-small .wq-text { font-size: .75rem; line-height: 1.4; }
+.widget-large .wq-text { font-size: 1.05rem; line-height: 1.6; }
+.widget-wide  .wq-text { font-size: 1rem; }
+
+/* ─ Weather ─ */
+.widget-small .ww-icon { font-size: 1.8rem; }
+.widget-small .ww-temp { font-size: 1.2rem; }
+.widget-small .ww-desc, .widget-small .ww-city { font-size: .7rem; }
+.widget-large .ww-icon { font-size: 3.5rem; }
+.widget-large .ww-temp { font-size: 2.4rem; }
+
+/* ─ Finance ─ */
+.widget-small .wf-row { font-size: .72rem; }
+.widget-small .wf-balance { font-size: .82rem; }
+.widget-large .wf-row { font-size: 1rem; padding: .35rem 0; }
+.widget-large .wf-balance { font-size: 1.15rem; }
+
+/* ─ Calendar: oculto en small (no cabe legible) ─ */
+.widget-small .widget-cal { display: none; }
+.widget-small .widget-cal-head { font-size: .7rem; }
+.widget-large .wc-cell { font-size: .85rem; }
+.widget-large .wc-dow  { font-size: .75rem; }
+
+/* ─ Weekly stats: chart más pequeño en small ─ */
+.widget-small .ws-chart { height: 60px; }
+.widget-large .ws-chart { height: 140px; }
+
+/* ─ Footer link más sutil en small ─ */
+.widget-small .widget-footer-link { font-size: .68rem; }
+
+/* ─ Hint visual en modo edición ─ */
+.widget-grid.is-editing .widget {
+    position: relative;
+}
+
+.widget-grid.is-editing .widget::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 2px dashed transparent;
+    border-radius: var(--radius);
+    pointer-events: none;
+    transition: border-color var(--transition);
+}
+
+.widget-grid.is-editing .widget:hover::after {
+    border-color: var(--accent);
 }
 
 /* ── Add Widget Modal ──────────────────────────── */
