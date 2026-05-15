@@ -900,6 +900,8 @@ table input[type="checkbox"]:hover { border-color: var(--success); }
 }
 
 /* ── Search Modal ──────────────────────────────── */
+[hidden] { display: none !important; }
+
 .search-modal {
     position: fixed;
     inset: 0;
