@@ -1,0 +1,119 @@
+<?php
+
+$request = $_GET['url'] ?? 'dashboard';
+
+switch ($request) {
+
+    // ── Auth ────────────────────────────────────
+    case 'login':
+        require_once '../app/controllers/AuthController.php';
+        $ctrl = new AuthController();
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $ctrl->login($_POST['email'], $_POST['password']);
+        } else {
+            $ctrl->showLogin();
+        }
+        break;
+
+    case 'register':
+        require_once '../app/controllers/AuthController.php';
+        $ctrl = new AuthController();
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $ctrl->register($_POST);
+        } else {
+            $ctrl->showRegister();
+        }
+        break;
+
+    case 'logout':
+        require_once '../app/controllers/AuthController.php';
+        $ctrl = new AuthController();
+        $ctrl->logout();
+        break;
+
+    // ── Dashboard ───────────────────────────────
+    case 'dashboard':
+        require_once '../app/controllers/DashboardController.php';
+        $ctrl = new DashboardController();
+        $ctrl->index();
+        break;
+
+    // ── Tasks ───────────────────────────────────
+    case 'tasks':
+        require_once '../app/controllers/TaskController.php';
+        $ctrl = new TaskController();
+        $ctrl->index();
+        break;
+
+    case 'tasks/create':
+        require_once '../app/controllers/TaskController.php';
+        $ctrl = new TaskController();
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $ctrl->store($_POST);
+        } else {
+            $ctrl->create();
+        }
+        break;
+
+    case 'tasks/edit':
+        require_once '../app/controllers/TaskController.php';
+        $ctrl = new TaskController();
+        $id = $_GET['id'] ?? 0;
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $ctrl->update($id, $_POST);
+        } else {
+            $ctrl->edit($id);
+        }
+        break;
+
+    case 'tasks/delete':
+        require_once '../app/controllers/TaskController.php';
+        $ctrl = new TaskController();
+        $ctrl->delete($_GET['id'] ?? 0);
+        break;
+
+    case 'tasks/toggle':
+        require_once '../app/controllers/TaskController.php';
+        $ctrl = new TaskController();
+        $ctrl->toggleStatus($_GET['id'] ?? 0);
+        break;
+
+    // ── Notes ───────────────────────────────────
+    case 'notes':
+        require_once '../app/controllers/NoteController.php';
+        $ctrl = new NoteController();
+        $ctrl->index();
+        break;
+
+    case 'notes/create':
+        require_once '../app/controllers/NoteController.php';
+        $ctrl = new NoteController();
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $ctrl->store($_POST);
+        } else {
+            $ctrl->create();
+        }
+        break;
+
+    case 'notes/edit':
+        require_once '../app/controllers/NoteController.php';
+        $ctrl = new NoteController();
+        $id = $_GET['id'] ?? 0;
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $ctrl->update($id, $_POST);
+        } else {
+            $ctrl->edit($id);
+        }
+        break;
+
+    case 'notes/delete':
+        require_once '../app/controllers/NoteController.php';
+        $ctrl = new NoteController();
+        $ctrl->delete($_GET['id'] ?? 0);
+        break;
+
+    // ── Default ─────────────────────────────────
+    default:
+        header('Location: /dashboard');
+        exit;
+}
