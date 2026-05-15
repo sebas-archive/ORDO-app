@@ -2,9 +2,10 @@
 
 <section class="page-header">
     <h2>Editar Tarea</h2>
+    <a href="/tasks" class="btn-sm">← Volver</a>
 </section>
 
-<form method="POST" action="/tasks/edit?id=<?= $task['id'] ?>" class="card form-card">
+<form method="POST" action="/tasks/edit?id=<?= $task['id'] ?>" class="form-card">
     <label for="title">Título</label>
     <input type="text" name="title" id="title" required
            value="<?= htmlspecialchars($task['title']) ?>">
@@ -32,8 +33,59 @@
     <input type="datetime-local" name="reminder_at" id="reminder_at"
            value="<?= $task['reminder_at'] ? date('Y-m-d\TH:i', strtotime($task['reminder_at'])) : '' ?>">
 
-    <button type="submit" class="btn">Actualizar tarea</button>
+    <?php if (!empty($labels)): ?>
+        <label>Etiquetas</label>
+        <div class="label-selector">
+            <?php foreach ($labels as $l): ?>
+                <label class="label-checkbox">
+                    <input type="checkbox" name="labels[]" value="<?= $l['id'] ?>"
+                           <?= in_array($l['id'], $taskLabels) ? 'checked' : '' ?>>
+                    <span class="label-chip" style="background-color: <?= $l['color'] ?>20; color: <?= $l['color'] ?>; border-color: <?= $l['color'] ?>40;">
+                        <span class="label-dot" style="background-color: <?= $l['color'] ?>"></span>
+                        <?= htmlspecialchars($l['name']) ?>
+                    </span>
+                </label>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
+
+    <button type="submit" class="btn">Actualizar</button>
 </form>
+
+<!-- Sub-tareas -->
+<section class="subtasks-section">
+    <h3>Sub-tareas</h3>
+
+    <?php if (empty($subtasks)): ?>
+        <p class="empty">Sin sub-tareas.</p>
+    <?php else: ?>
+        <ul class="subtask-list">
+            <?php foreach ($subtasks as $sub): ?>
+                <li class="<?= $sub['status'] === 'completed' ? 'is-completed' : '' ?>">
+                    <form method="POST" action="/tasks/toggle?id=<?= $sub['id'] ?>" class="inline-form">
+                        <input type="checkbox"
+                               class="subtask-check"
+                               onchange="this.form.submit()"
+                               <?= $sub['status'] === 'completed' ? 'checked' : '' ?>>
+                    </form>
+                    <span><?= htmlspecialchars($sub['title']) ?></span>
+                    <a href="/tasks/delete?id=<?= $sub['id'] ?>"
+                       class="btn-icon"
+                       onclick="return confirm('¿Eliminar sub-tarea?')"
+                       title="Eliminar">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </a>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+
+    <form method="POST" action="/tasks/create" class="subtask-add">
+        <input type="hidden" name="parent_id" value="<?= $task['id'] ?>">
+        <input type="text" name="title" placeholder="+ Añadir sub-tarea..." required>
+        <button type="submit" class="btn-sm">Añadir</button>
+    </form>
+</section>
 
 <?php $content = ob_get_clean(); ?>
 <?php require_once __DIR__ . '/../layout.php'; ?>
