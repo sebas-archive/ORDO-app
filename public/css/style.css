@@ -975,9 +975,18 @@ kbd {
 }
 
 .widget.is-dragging {
-    opacity: .4;
+    opacity: .35;
     cursor: grabbing;
     border: 2px dashed var(--accent);
+    z-index: 5;
+}
+
+.widget-ghost {
+    background: rgba(255,107,53,.08);
+    border: 2px dashed var(--accent);
+    border-radius: var(--radius);
+    pointer-events: none;
+    animation: pulse 1s ease-in-out infinite;
 }
 
 .is-editing .widget {

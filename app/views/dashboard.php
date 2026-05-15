@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../models/WidgetRegistry.php';
+require_once __DIR__ . '/../models/UserWidget.php';
 ob_start();
 $hour = (int) date('G');
 $greeting = $hour < 12 ? 'Buenos días' : ($hour < 19 ? 'Buenas tardes' : 'Buenas noches');
@@ -32,10 +33,19 @@ $registry = WidgetRegistry::all();
         if (!$meta) continue;
         $data = $widgetsData[$key] ?? [];
         $partial = __DIR__ . '/widgets/' . $key . '.php';
+        $col = (int)($w['grid_col'] ?? 0) ?: 1;
+        $row = (int)($w['grid_row'] ?? 0) ?: 1;
+        [$cspan, $rspan] = UserWidget::sizeToSpan($w['size']);
+        // Auto-clamp para evitar overflow horizontal
+        if ($col + $cspan - 1 > 4) $col = max(1, 5 - $cspan);
+        $style = "grid-column: $col / span $cspan; grid-row: $row / span $rspan;";
     ?>
         <article class="widget widget-<?= htmlspecialchars($w['size']) ?>"
                  data-key="<?= htmlspecialchars($key) ?>"
                  data-size="<?= htmlspecialchars($w['size']) ?>"
+                 data-col="<?= $col ?>"
+                 data-row="<?= $row ?>"
+                 style="<?= $style ?>"
                  draggable="false">
             <header class="widget-head">
                 <span class="widget-title">

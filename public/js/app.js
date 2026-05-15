@@ -367,42 +367,114 @@
             }
         });
 
-        // ─── Drag and drop reorder ─────────────
+        // ─── Drag libre con snapping al grid ────
+        const SIZE_SPAN = { small:[1,1], medium:[2,1], large:[2,2], wide:[4,1] };
         let dragEl = null;
+        let ghostEl = null;
+        let dragStart = { col: 1, row: 1 };
+
+        const cellFromMouse = (e) => {
+            const rect = grid.getBoundingClientRect();
+            const cols = 4;
+            const cellW = rect.width / cols;
+            // Altura típica de una fila + gap
+            const sample = grid.querySelector('.widget');
+            const rowH = sample ? sample.getBoundingClientRect().height + 16 : 200;
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const col = Math.max(1, Math.min(cols, Math.floor(x / cellW) + 1));
+            const row = Math.max(1, Math.floor(y / rowH) + 1);
+            return { col, row };
+        };
+
+        const widgetAt = (col, row, except = null) => {
+            return Array.from(grid.querySelectorAll('.widget')).find(w => {
+                if (w === except) return false;
+                const wc = +w.dataset.col;
+                const wr = +w.dataset.row;
+                const [cs, rs] = SIZE_SPAN[w.dataset.size] || [1,1];
+                return col >= wc && col < wc + cs && row >= wr && row < wr + rs;
+            });
+        };
+
+        const setWidgetPosition = (w, col, row) => {
+            const [cs, rs] = SIZE_SPAN[w.dataset.size] || [1,1];
+            const finalCol = Math.max(1, Math.min(4, col));
+            const clampedCol = finalCol + cs - 1 > 4 ? 5 - cs : finalCol;
+            w.dataset.col = clampedCol;
+            w.dataset.row = row;
+            w.style.gridColumn = `${clampedCol} / span ${cs}`;
+            w.style.gridRow    = `${row} / span ${rs}`;
+        };
 
         grid.addEventListener('dragstart', (e) => {
             const w = e.target.closest('.widget');
             if (!w || !editing) { e.preventDefault(); return; }
             dragEl = w;
+            dragStart = { col: +w.dataset.col, row: +w.dataset.row };
             w.classList.add('is-dragging');
             e.dataTransfer.effectAllowed = 'move';
-        });
-
-        grid.addEventListener('dragend', () => {
-            dragEl?.classList.remove('is-dragging');
-            dragEl = null;
-            saveOrder();
+            // crear ghost preview
+            if (!ghostEl) {
+                ghostEl = document.createElement('div');
+                ghostEl.className = 'widget-ghost';
+                grid.appendChild(ghostEl);
+            }
+            const [cs, rs] = SIZE_SPAN[w.dataset.size] || [1,1];
+            ghostEl.style.gridColumn = w.style.gridColumn;
+            ghostEl.style.gridRow    = w.style.gridRow;
+            ghostEl.hidden = false;
         });
 
         grid.addEventListener('dragover', (e) => {
             if (!dragEl) return;
             e.preventDefault();
-            const target = e.target.closest('.widget');
-            if (!target || target === dragEl) return;
-            const rect = target.getBoundingClientRect();
-            const after = (e.clientY - rect.top) > rect.height / 2;
-            if (after) target.after(dragEl);
-            else target.before(dragEl);
+            const { col, row } = cellFromMouse(e);
+            const [cs, rs] = SIZE_SPAN[dragEl.dataset.size] || [1,1];
+            const clampedCol = col + cs - 1 > 4 ? 5 - cs : col;
+            ghostEl.style.gridColumn = `${clampedCol} / span ${cs}`;
+            ghostEl.style.gridRow    = `${row} / span ${rs}`;
         });
 
-        const saveOrder = async () => {
-            const keys = Array.from(grid.querySelectorAll('.widget')).map(w => w.dataset.key);
-            await fetch('/widgets/reorder', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ keys }),
-            });
-        };
+        grid.addEventListener('drop', async (e) => {
+            if (!dragEl) return;
+            e.preventDefault();
+            const { col, row } = cellFromMouse(e);
+
+            // ¿Hay otro widget ocupando ese cell?
+            const target = widgetAt(col, row, dragEl);
+
+            if (target) {
+                // swap entre dragEl y target
+                const dragOld = { col: dragStart.col, row: dragStart.row };
+                const targetOld = { col: +target.dataset.col, row: +target.dataset.row };
+                setWidgetPosition(dragEl, targetOld.col, targetOld.row);
+                setWidgetPosition(target, dragOld.col,   dragOld.row);
+                await fetch('/widgets/swap', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ a: dragEl.dataset.key, b: target.dataset.key }),
+                });
+            } else {
+                // celda libre → colocar ahí
+                setWidgetPosition(dragEl, col, row);
+                await fetch('/widgets/position', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        key: dragEl.dataset.key,
+                        col: +dragEl.dataset.col,
+                        row: +dragEl.dataset.row,
+                    }),
+                });
+            }
+        });
+
+        grid.addEventListener('dragend', () => {
+            dragEl?.classList.remove('is-dragging');
+            dragEl = null;
+            if (ghostEl) ghostEl.hidden = true;
+        });
 
         // ─── Add widget modal ──────────────────
         const openModal = async () => {
