@@ -178,6 +178,12 @@ switch ($request) {
         $ctrl->delete($_GET['id'] ?? 0);
         break;
 
+    case 'notes/api/update':
+        require_once __DIR__ . '/app/controllers/NoteController.php';
+        $ctrl = new NoteController();
+        $ctrl->apiUpdate((int)($_GET['id'] ?? 0));
+        break;
+
     // ── Reminders ───────────────────────────────
     case 'reminders':
         require_once __DIR__ . '/app/controllers/ReminderController.php';

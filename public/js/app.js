@@ -317,6 +317,193 @@
         }, 3000);
     }
 
+    // ── Notes Inline Edit (auto-save) ────────────
+    const notionPage = document.querySelector('.notion-page[data-id]');
+    if (notionPage) {
+        const noteId       = notionPage.dataset.id;
+        const titleEl      = notionPage.querySelector('.notion-page-title');
+        const emojiBtnEl   = notionPage.querySelector('#emojiBtn');
+        const renderedEl   = notionPage.querySelector('#renderedContent');
+        const editEl       = notionPage.querySelector('#editContent');
+        const contentArea  = notionPage.querySelector('#contentArea');
+        const toggleBtn    = notionPage.querySelector('#toggleEdit');
+        const toggleLbl    = notionPage.querySelector('#toggleEditLabel');
+        const saveStatus   = notionPage.querySelector('#saveStatus');
+        const updatedAtEl  = notionPage.querySelector('#updatedAt');
+        const coverEl      = notionPage.querySelector('#coverEl');
+        const changeColor  = notionPage.querySelector('#changeColorBtn');
+        const colorFloat   = notionPage.querySelector('#colorPickerFloat');
+        const sidebarItem  = document.querySelector('.notes-list-item.is-active');
+
+        let saveTimer = null;
+        let saving = false;
+
+        const setStatus = (txt, dim = false) => {
+            if (!saveStatus) return;
+            saveStatus.textContent = txt;
+            saveStatus.classList.toggle('is-dim', dim);
+        };
+
+        const saveField = async (payload) => {
+            if (saving) return;
+            saving = true;
+            setStatus('Guardando…', true);
+            try {
+                const res = await fetch(`/notes/api/update?id=${noteId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    setStatus('Guardado');
+                    if (data.updated_at && updatedAtEl) {
+                        const d = new Date(data.updated_at.replace(' ', 'T'));
+                        updatedAtEl.textContent = 'Actualizado ' +
+                            d.toLocaleDateString('es', { day:'2-digit', month:'2-digit', year:'numeric' }) +
+                            ' ' + d.toLocaleTimeString('es', { hour:'2-digit', minute:'2-digit' });
+                    }
+                } else {
+                    setStatus('Error al guardar');
+                }
+            } catch (e) {
+                setStatus('Sin conexión');
+            } finally {
+                saving = false;
+            }
+        };
+
+        const debounceSave = (payload) => {
+            clearTimeout(saveTimer);
+            setStatus('Escribiendo…', true);
+            saveTimer = setTimeout(() => saveField(payload), 800);
+        };
+
+        // ── Título inline ────────────
+        titleEl?.addEventListener('input', () => {
+            const newTitle = titleEl.textContent.trim() || 'Sin título';
+            debounceSave({ title: newTitle });
+            // Actualiza el sidebar al vuelo
+            if (sidebarItem) {
+                sidebarItem.querySelector('.notes-list-title').textContent = newTitle;
+            }
+        });
+
+        titleEl?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                titleEl.blur();
+            }
+        });
+
+        // ── Emoji ────────────────────
+        if (emojiBtnEl) {
+            const picker = document.getElementById('emojiPicker');
+
+            emojiBtnEl.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (picker) picker.hidden = !picker.hidden;
+            });
+
+            picker?.addEventListener('click', (e) => {
+                const cell = e.target.closest('.emoji-cell');
+                if (!cell) return;
+                const newEmoji = cell.dataset.emoji;
+                emojiBtnEl.textContent = newEmoji;
+                emojiBtnEl.dataset.emoji = newEmoji;
+                picker.hidden = true;
+                saveField({ emoji: newEmoji });
+                if (sidebarItem) {
+                    sidebarItem.querySelector('.notes-list-emoji').textContent = newEmoji;
+                }
+            });
+
+            document.addEventListener('click', (e) => {
+                if (picker && !picker.hidden &&
+                    !picker.contains(e.target) && e.target !== emojiBtnEl) {
+                    picker.hidden = true;
+                }
+            });
+        }
+
+        // ── Toggle Editor / Preview ──
+        toggleBtn?.addEventListener('click', () => {
+            const isEditing = !editEl.hidden;
+            if (isEditing) {
+                // Salir de modo edit: re-render rendered (server lo hizo en next reload)
+                editEl.hidden = true;
+                renderedEl.hidden = false;
+                toggleLbl.textContent = 'Editar contenido';
+                // Hacer un client-side rough render usando el HTML guardado
+                clientMarkdownRender();
+            } else {
+                renderedEl.hidden = true;
+                editEl.hidden = false;
+                toggleLbl.textContent = 'Vista previa';
+                setTimeout(() => contentArea?.focus(), 50);
+            }
+        });
+
+        // ── Contenido auto-save ──────
+        contentArea?.addEventListener('input', () => {
+            const val = contentArea.value;
+            renderedEl.dataset.raw = val;
+            debounceSave({ content: val });
+        });
+
+        contentArea?.addEventListener('blur', () => {
+            clearTimeout(saveTimer);
+            saveField({ content: contentArea.value });
+        });
+
+        // Re-render client-side (basico, recarga el HTML)
+        const clientMarkdownRender = () => {
+            // Recarga rápida vía fetch del propio notes page para tener el markdown server-rendered
+            fetch(`/notes?id=${noteId}`)
+                .then(r => r.text())
+                .then(html => {
+                    const tmp = document.createElement('div');
+                    tmp.innerHTML = html;
+                    const newRendered = tmp.querySelector('#renderedContent');
+                    if (newRendered) renderedEl.innerHTML = newRendered.innerHTML;
+                });
+        };
+
+        // ── Cover color ──────────────
+        changeColor?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            colorFloat.hidden = !colorFloat.hidden;
+        });
+
+        colorFloat?.addEventListener('click', (e) => {
+            const dot = e.target.closest('.color-dot');
+            if (!dot) return;
+            const newColor = dot.dataset.color;
+            coverEl.style.backgroundColor = newColor;
+            colorFloat.querySelectorAll('.color-dot').forEach(d => d.removeAttribute('data-active'));
+            dot.setAttribute('data-active', '1');
+            colorFloat.hidden = true;
+            saveField({ color: newColor });
+        });
+
+        document.addEventListener('click', (e) => {
+            if (colorFloat && !colorFloat.hidden &&
+                !colorFloat.contains(e.target) && e.target !== changeColor) {
+                colorFloat.hidden = true;
+            }
+        });
+
+        // Atajos: Ctrl+E toggle edit
+        document.addEventListener('keydown', (e) => {
+            const isMac = navigator.platform.toUpperCase().includes('MAC');
+            const ctrl = isMac ? e.metaKey : e.ctrlKey;
+            if (ctrl && e.key.toLowerCase() === 'e') {
+                e.preventDefault();
+                toggleBtn?.click();
+            }
+        });
+    }
+
     // ── Emoji Picker (notas) ─────────────────────
     const emojiBtn    = document.getElementById('emojiBtn');
     const emojiPicker = document.getElementById('emojiPicker');

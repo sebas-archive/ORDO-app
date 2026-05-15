@@ -1307,12 +1307,18 @@ table input[type="checkbox"]:hover { border-color: var(--success); }
 }
 
 /* ── Notion Workspace ──────────────────────────── */
+/* Cuando notes está montado, el wrapper main pierde max-width/padding */
+.content:has(.notion-workspace) {
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
 .notion-workspace {
     display: grid;
-    grid-template-columns: 260px 1fr;
+    grid-template-columns: 280px 1fr;
     gap: 0;
-    margin: -2rem -2.5rem;
-    min-height: calc(100vh - 0px);
+    min-height: 100vh;
     animation: fadeIn .35s var(--transition);
 }
 
@@ -1434,23 +1440,100 @@ table input[type="checkbox"]:hover { border-color: var(--success); }
 }
 
 .notion-page-cover {
-    height: 120px;
+    height: 160px;
     width: 100%;
     background-color: var(--surface-2);
+    position: relative;
+    transition: background-color .35s ease;
+}
+
+.cover-actions {
+    position: absolute;
+    bottom: .65rem;
+    right: 1rem;
+    opacity: 0;
+    transition: opacity var(--transition);
+}
+
+.notion-page-cover:hover .cover-actions { opacity: 1; }
+
+.cover-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    background: rgba(255,255,255,.85);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: none;
+    padding: .35rem .65rem;
+    border-radius: 6px;
+    font-size: .73rem;
+    font-weight: 500;
+    color: #333;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: all var(--transition);
+}
+
+.cover-btn:hover { background: rgba(255,255,255,1); }
+
+.color-picker-floating {
+    position: absolute;
+    bottom: -3rem;
+    right: 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: .45rem;
+    display: flex;
+    gap: .25rem;
+    box-shadow: var(--shadow-lg);
+    z-index: 20;
+}
+
+.color-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(0,0,0,.08);
+    cursor: pointer;
+    transition: transform var(--transition);
+}
+
+.color-dot:hover { transform: scale(1.18); }
+
+.color-dot[data-active] {
+    box-shadow: 0 0 0 2px var(--text);
+    transform: scale(1.12);
+}
+
+.notion-page-emoji-wrap {
+    position: relative;
+    margin: -2.5rem 0 0 4rem;
+    width: 88px;
+    height: 88px;
 }
 
 .notion-page-emoji {
+    width: 100%;
+    height: 100%;
     font-size: 4rem;
-    margin: -2.25rem 0 0 4rem;
-    position: relative;
     line-height: 1;
-    background: var(--bg);
-    width: 80px;
-    height: 80px;
-    border-radius: 8px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0;
     display: grid;
     place-items: center;
+    border-radius: 10px;
     transition: background var(--transition);
+}
+
+.notion-page-emoji:hover { background: var(--surface-2); }
+
+.notion-page-emoji-wrap .emoji-picker {
+    top: calc(100% + .35rem);
+    left: 0;
 }
 
 .notion-page-title {
@@ -1460,18 +1543,94 @@ table input[type="checkbox"]:hover { border-color: var(--success); }
     line-height: 1.15;
     padding: .85rem 4rem 0;
     color: var(--text);
+    outline: none;
+    cursor: text;
+    border-radius: 6px;
+    transition: background var(--transition);
+}
+
+.notion-page-title:focus {
+    background: var(--surface-2);
+}
+
+.notion-page-title[data-placeholder]:empty::before {
+    content: attr(data-placeholder);
+    color: var(--muted-2);
+    opacity: .6;
 }
 
 .notion-page-meta {
-    padding: .35rem 4rem 0;
+    padding: .5rem 4rem 0;
     font-size: .78rem;
     color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+}
+
+.meta-sep {
+    opacity: .4;
+}
+
+.save-status {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    font-weight: 500;
+    color: var(--success);
+}
+
+.save-status::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--success);
+}
+
+.save-status.is-dim {
+    color: var(--muted);
+}
+
+.save-status.is-dim::before {
+    background: var(--muted);
+    animation: pulse 1s infinite;
 }
 
 .notion-page-actions {
     padding: 1rem 4rem 0;
     display: flex;
     gap: .35rem;
+}
+
+.notion-editor {
+    padding: 0 4rem;
+    margin-top: -.5rem;
+}
+
+.notion-textarea {
+    width: 100%;
+    min-height: 60vh;
+    padding: 1rem 0;
+    border: none !important;
+    background: transparent !important;
+    font-family: inherit !important;
+    font-size: 1rem !important;
+    line-height: 1.7 !important;
+    color: var(--text);
+    resize: none !important;
+    outline: none !important;
+    font-family: 'SF Mono', 'Monaco', monospace !important;
+    font-size: .92rem !important;
+}
+
+.notion-editor .editor-toolbar {
+    margin-top: .35rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    position: sticky;
+    top: 0;
+    z-index: 5;
 }
 
 .notion-page-body {

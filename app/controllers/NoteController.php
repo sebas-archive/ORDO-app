@@ -81,4 +81,36 @@ class NoteController
         header('Location: /notes');
         exit;
     }
+
+    /** Endpoint AJAX: auto-save de campos individuales (title, content, emoji, color) */
+    public function apiUpdate(int $id): void
+    {
+        header('Content-Type: application/json');
+
+        $note = $this->noteModel->findById($id);
+        if (!$note || $note['user_id'] != $_SESSION['user_id']) {
+            http_response_code(403);
+            echo json_encode(['error' => 'forbidden']);
+            exit;
+        }
+
+        $payload = json_decode(file_get_contents('php://input'), true) ?? [];
+
+        // Merge con valores actuales (solo actualiza lo enviado)
+        $data = [
+            'title'   => $payload['title']   ?? $note['title'],
+            'emoji'   => $payload['emoji']   ?? $note['emoji'],
+            'content' => $payload['content'] ?? $note['content'],
+            'color'   => $payload['color']   ?? $note['color'],
+        ];
+
+        $ok = $this->noteModel->update($id, $data);
+        $updated = $this->noteModel->findById($id);
+
+        echo json_encode([
+            'ok'         => $ok,
+            'updated_at' => $updated['updated_at'] ?? null,
+        ]);
+        exit;
+    }
 }
