@@ -97,7 +97,7 @@
             <input type="email"    name="email"    id="email"    placeholder="Correo electrónico" required>
             <input type="password" name="password" id="password" placeholder="Contraseña" required>
             <button type="submit">
-                Entrar
+                <span>Entrar</span>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
             </button>
         </form>
