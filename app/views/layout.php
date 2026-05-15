@@ -1,32 +1,82 @@
+<?php
+$theme = $_COOKIE['theme'] ?? 'light';
+$sidebar = $_COOKIE['sidebar'] ?? 'expanded';
+?>
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="<?= htmlspecialchars($theme) ?>" data-sidebar="<?= htmlspecialchars($sidebar) ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NotionApp — Tu espacio de trabajo</title>
+    <title>NotionApp</title>
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-    <?php if (isset($_SESSION['user_id'])): ?>
-    <header>
-        <div class="header-inner">
-            <a href="/dashboard" class="logo">NotionApp</a>
-            <nav>
-                <ul>
-                    <li><a href="/dashboard">Dashboard</a></li>
-                    <li><a href="/tasks">Tareas</a></li>
-                    <li><a href="/notes">Notas</a></li>
-                </ul>
-            </nav>
-            <div class="user-menu">
-                <span><?= htmlspecialchars($_SESSION['user_name']) ?></span>
-                <a href="/logout" class="btn-logout">Salir</a>
+
+<?php if (isset($_SESSION['user_id'])): ?>
+<div class="app-shell">
+    <aside class="sidebar" aria-label="Navegación principal">
+        <div class="sidebar-top">
+            <a href="/dashboard" class="workspace">
+                <span class="workspace-icon">A</span>
+                <span class="workspace-name">Acme Workspace</span>
+            </a>
+            <button class="btn-icon sidebar-toggle" id="sidebarToggle" title="Colapsar sidebar" aria-label="Colapsar sidebar">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="11 17 6 12 11 7"/><polyline points="18 17 13 12 18 7"/></svg>
+            </button>
+        </div>
+
+        <button class="search-trigger" id="searchTrigger">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>Buscar</span>
+            <kbd>Ctrl K</kbd>
+        </button>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <span class="nav-section-label">Espacio</span>
+                <a href="/dashboard" class="nav-item">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/tasks" class="nav-item">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                    <span>Tareas</span>
+                </a>
+                <a href="/notes" class="nav-item">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    <span>Notas</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <span class="nav-section-label">Acciones rápidas</span>
+                <a href="/tasks/create" class="nav-item">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    <span>Nueva tarea</span>
+                </a>
+                <a href="/notes/create" class="nav-item">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    <span>Nueva nota</span>
+                </a>
+            </div>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <button class="btn-icon theme-toggle" id="themeToggle" title="Cambiar tema" aria-label="Cambiar tema">
+                <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
+            <div class="user-chip">
+                <span class="avatar"><?= strtoupper(substr($_SESSION['user_name'], 0, 1)) ?></span>
+                <span class="user-name"><?= htmlspecialchars($_SESSION['user_name']) ?></span>
+                <a href="/logout" class="btn-icon" title="Salir" aria-label="Cerrar sesión">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                </a>
             </div>
         </div>
-    </header>
-    <?php endif; ?>
+    </aside>
 
-    <main>
+    <main class="content">
         <?php if (isset($_SESSION['message'])): ?>
             <div class="flash"><?= htmlspecialchars($_SESSION['message']) ?></div>
             <?php unset($_SESSION['message']); ?>
@@ -34,9 +84,32 @@
 
         <?= $content ?? '' ?>
     </main>
+</div>
 
-    <footer>
-        <p>&copy; <?= date('Y') ?> NotionApp — Proyecto Ingeniería Web II</p>
-    </footer>
+<!-- Modal de búsqueda global -->
+<div class="search-modal" id="searchModal" role="dialog" aria-modal="true" hidden>
+    <div class="search-box">
+        <div class="search-input-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchInput" placeholder="Buscar tareas, notas..." autocomplete="off">
+            <kbd>ESC</kbd>
+        </div>
+        <div class="search-results" id="searchResults">
+            <p class="search-empty">Escribe para buscar.</p>
+        </div>
+    </div>
+</div>
+
+<?php else: ?>
+    <main class="auth-shell">
+        <?php if (isset($_SESSION['message'])): ?>
+            <div class="flash"><?= htmlspecialchars($_SESSION['message']) ?></div>
+            <?php unset($_SESSION['message']); ?>
+        <?php endif; ?>
+        <?= $content ?? '' ?>
+    </main>
+<?php endif; ?>
+
+<script src="/js/app.js" defer></script>
 </body>
 </html>
