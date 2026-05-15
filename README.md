@@ -51,6 +51,9 @@ todo-app/
    - `DB_PASS` (default: vacío)
 4. Ejecutar con `php -S localhost:8000 -t public/`
 
-## Autor
+## Autores
 
-Sebastián — Ingeniería Web II, 2025
+- Sebastián Revelo
+- José Pérez
+
+Ingeniería Web II, 2025
