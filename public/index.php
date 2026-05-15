@@ -1,3 +1,3 @@
 <?php
 session_start();
-include_once '../router.php';
+require_once __DIR__ . '/../router.php';
