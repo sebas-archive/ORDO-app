@@ -317,7 +317,26 @@
 
     if (grid) {
         const SIZE_CYCLE = ['small', 'medium', 'large', 'wide'];
+        const SIZE_SPAN  = { small:[1,1], medium:[2,1], large:[2,2], wide:[4,1] };
         let editing = false;
+
+        // Aplica el layout que devuelve el server tras cualquier mutación.
+        // Esto garantiza que no haya solapamientos: si el server movió widgets
+        // para resolver una colisión, aquí refleja esos cambios visualmente.
+        const applyLayout = (layout) => {
+            if (!layout || typeof layout !== 'object') return;
+            for (const key in layout) {
+                const w = grid.querySelector(`.widget[data-key="${key}"]`);
+                if (!w) continue;
+                const [cs, rs] = SIZE_SPAN[w.dataset.size] || [1, 1];
+                const col = layout[key].col;
+                const row = layout[key].row;
+                w.dataset.col = col;
+                w.dataset.row = row;
+                w.style.gridColumn = `${col} / span ${cs}`;
+                w.style.gridRow    = `${row} / span ${rs}`;
+            }
+        };
 
         const setEditingMode = (on) => {
             editing = on;
@@ -345,13 +364,13 @@
             }
 
             if (resizeBtn) {
-                const SIZE_SPAN = { small:[1,1], medium:[2,1], large:[2,2], wide:[4,1] };
                 const idx = SIZE_CYCLE.indexOf(w.dataset.size);
                 const next = SIZE_CYCLE[(idx + 1) % SIZE_CYCLE.length];
                 w.dataset.size = next;
                 w.classList.remove('widget-small','widget-medium','widget-large','widget-wide');
                 w.classList.add('widget-' + next);
 
+                // Actualización optimista — el server puede reubicar si genera colisión
                 const [cs, rs] = SIZE_SPAN[next] || [1,1];
                 let col = +w.dataset.col;
                 if (col + cs - 1 > 4) col = 5 - cs;
@@ -359,30 +378,34 @@
                 w.style.gridColumn = `${col} / span ${cs}`;
                 w.style.gridRow    = `${w.dataset.row} / span ${rs}`;
 
-                await fetch('/widgets/resize', {
+                const res = await fetch('/widgets/resize', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ key: w.dataset.key, size: next }),
-                });
+                }).then(r => r.json()).catch(() => null);
+                if (res?.layout) applyLayout(res.layout);
                 return;
             }
 
             if (removeBtn) {
                 if (!confirm('¿Quitar este widget del dashboard?')) return;
-                await fetch('/widgets/remove', {
+                const res = await fetch('/widgets/remove', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ key: w.dataset.key }),
-                });
+                }).then(r => r.json()).catch(() => null);
                 w.style.opacity = '0';
                 w.style.transform = 'scale(.9)';
-                setTimeout(() => w.remove(), 200);
+                setTimeout(() => {
+                    w.remove();
+                    // Tras eliminar, aplica el layout recompactado del server
+                    if (res?.layout) applyLayout(res.layout);
+                }, 200);
                 return;
             }
         });
 
         // ─── Drag libre con snapping al grid ────
-        const SIZE_SPAN = { small:[1,1], medium:[2,1], large:[2,2], wide:[4,1] };
         let dragEl = null;
         let ghostEl = null;
         let dragStart = { col: 1, row: 1 };
@@ -401,24 +424,18 @@
             return { col, row };
         };
 
-        const widgetAt = (col, row, except = null) => {
-            return Array.from(grid.querySelectorAll('.widget')).find(w => {
+        // Detecta widgets que colisionarían si el rect (col..col+cs-1, row..row+rs-1)
+        // se colocara ahí. Devuelve TODOS los que se solapan, no solo uno.
+        const widgetsInRect = (col, row, cs, rs, except = null) => {
+            return Array.from(grid.querySelectorAll('.widget')).filter(w => {
                 if (w === except) return false;
                 const wc = +w.dataset.col;
                 const wr = +w.dataset.row;
-                const [cs, rs] = SIZE_SPAN[w.dataset.size] || [1,1];
-                return col >= wc && col < wc + cs && row >= wr && row < wr + rs;
+                const [wcs, wrs] = SIZE_SPAN[w.dataset.size] || [1,1];
+                // Test de intersección de rectángulos
+                return !(col + cs - 1 < wc || col > wc + wcs - 1 ||
+                         row + rs - 1 < wr || row > wr + wrs - 1);
             });
-        };
-
-        const setWidgetPosition = (w, col, row) => {
-            const [cs, rs] = SIZE_SPAN[w.dataset.size] || [1,1];
-            const finalCol = Math.max(1, Math.min(4, col));
-            const clampedCol = finalCol + cs - 1 > 4 ? 5 - cs : finalCol;
-            w.dataset.col = clampedCol;
-            w.dataset.row = row;
-            w.style.gridColumn = `${clampedCol} / span ${cs}`;
-            w.style.gridRow    = `${row} / span ${rs}`;
         };
 
         grid.addEventListener('dragstart', (e) => {
@@ -454,33 +471,34 @@
             if (!dragEl) return;
             e.preventDefault();
             const { col, row } = cellFromMouse(e);
+            const [cs, rs] = SIZE_SPAN[dragEl.dataset.size] || [1, 1];
+            // Clamp horizontal: el widget no puede salirse del grid de 4 columnas
+            const clampedCol = col + cs - 1 > 4 ? 5 - cs : col;
 
-            // ¿Hay otro widget ocupando ese cell?
-            const target = widgetAt(col, row, dragEl);
+            // Detecta colisiones del RECT completo, no de una sola celda
+            const overlaps = widgetsInRect(clampedCol, row, cs, rs, dragEl);
 
-            if (target) {
-                // swap entre dragEl y target
-                const dragOld = { col: dragStart.col, row: dragStart.row };
-                const targetOld = { col: +target.dataset.col, row: +target.dataset.row };
-                setWidgetPosition(dragEl, targetOld.col, targetOld.row);
-                setWidgetPosition(target, dragOld.col,   dragOld.row);
-                await fetch('/widgets/swap', {
+            // Swap solo si hay un único conflicto y tamaños iguales (encaja perfecto)
+            if (overlaps.length === 1 && overlaps[0].dataset.size === dragEl.dataset.size) {
+                const target = overlaps[0];
+                const res = await fetch('/widgets/swap', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ a: dragEl.dataset.key, b: target.dataset.key }),
-                });
+                }).then(r => r.json()).catch(() => null);
+                if (res?.layout) applyLayout(res.layout);
             } else {
-                // celda libre → colocar ahí
-                setWidgetPosition(dragEl, col, row);
-                await fetch('/widgets/position', {
+                // Manda la intención al server; éste resolverá colisiones vía relayout
+                const res = await fetch('/widgets/position', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         key: dragEl.dataset.key,
-                        col: +dragEl.dataset.col,
-                        row: +dragEl.dataset.row,
+                        col: clampedCol,
+                        row: row,
                     }),
-                });
+                }).then(r => r.json()).catch(() => null);
+                if (res?.layout) applyLayout(res.layout);
             }
         });
 

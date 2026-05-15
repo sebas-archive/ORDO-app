@@ -36,45 +36,53 @@ class WidgetController
     public function resize(): void
     {
         $payload = json_decode(file_get_contents('php://input'), true) ?? [];
-        $ok = $this->model->resize($_SESSION['user_id'], $payload['key'] ?? '', $payload['size'] ?? '');
-        echo json_encode(['ok' => $ok]);
+        $key  = $payload['key']  ?? '';
+        $ok   = $this->model->resize($_SESSION['user_id'], $key, $payload['size'] ?? '');
+        $layout = $this->model->relayout($_SESSION['user_id'], $key);
+        echo json_encode(['ok' => $ok, 'layout' => $layout]);
     }
 
     public function setPosition(): void
     {
         $payload = json_decode(file_get_contents('php://input'), true) ?? [];
+        $key = $payload['key'] ?? '';
         $ok = $this->model->setPosition(
             $_SESSION['user_id'],
-            $payload['key'] ?? '',
+            $key,
             (int)($payload['col'] ?? 1),
             (int)($payload['row'] ?? 1)
         );
-        echo json_encode(['ok' => $ok]);
+        $layout = $this->model->relayout($_SESSION['user_id'], $key);
+        echo json_encode(['ok' => $ok, 'layout' => $layout]);
     }
 
     public function swap(): void
     {
         $payload = json_decode(file_get_contents('php://input'), true) ?? [];
-        $ok = $this->model->swapPositions(
-            $_SESSION['user_id'],
-            $payload['a'] ?? '',
-            $payload['b'] ?? ''
-        );
-        echo json_encode(['ok' => $ok]);
+        $a = $payload['a'] ?? '';
+        $b = $payload['b'] ?? '';
+        $ok = $this->model->swapPositions($_SESSION['user_id'], $a, $b);
+        // Prioriza el widget arrastrado (a) para que conserve la posición destino
+        $layout = $this->model->relayout($_SESSION['user_id'], $a);
+        echo json_encode(['ok' => $ok, 'layout' => $layout]);
     }
 
     public function remove(): void
     {
         $payload = json_decode(file_get_contents('php://input'), true) ?? [];
         $ok = $this->model->remove($_SESSION['user_id'], $payload['key'] ?? '');
-        echo json_encode(['ok' => $ok]);
+        // Tras quitar un widget, recompacta para evitar huecos / inconsistencias
+        $layout = $this->model->relayout($_SESSION['user_id']);
+        echo json_encode(['ok' => $ok, 'layout' => $layout]);
     }
 
     public function add(): void
     {
         $payload = json_decode(file_get_contents('php://input'), true) ?? [];
-        $ok = $this->model->add($_SESSION['user_id'], $payload['key'] ?? '');
-        echo json_encode(['ok' => $ok]);
+        $key = $payload['key'] ?? '';
+        $ok = $this->model->add($_SESSION['user_id'], $key);
+        $layout = $this->model->relayout($_SESSION['user_id'], $key);
+        echo json_encode(['ok' => $ok, 'layout' => $layout]);
     }
 
     public function setConfig(): void

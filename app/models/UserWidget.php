@@ -161,18 +161,12 @@ class UserWidget
         $stmt->execute([$userId]);
         $nextPos = (int) $stmt->fetchColumn();
 
-        // Calcula la siguiente fila libre
-        $stmt = $this->conn->prepare(
-            'SELECT COALESCE(MAX(grid_row), 0) + 1 FROM user_widgets WHERE user_id = ? AND visible = 1'
-        );
-        $stmt->execute([$userId]);
-        $nextRow = (int) $stmt->fetchColumn();
-
+        // Inserta con posición preferida (1,1). relayout() lo moverá al primer hueco libre.
         $ins = $this->conn->prepare(
             'INSERT INTO user_widgets (user_id, widget_key, position, size, visible, grid_col, grid_row)
-             VALUES (?, ?, ?, ?, 1, 1, ?)'
+             VALUES (?, ?, ?, ?, 1, 1, 1)'
         );
-        return $ins->execute([$userId, $key, $nextPos, $meta['default_size'], $nextRow]);
+        return $ins->execute([$userId, $key, $nextPos, $meta['default_size']]);
     }
 
     public function remove(int $userId, string $key): bool
@@ -186,6 +180,100 @@ class UserWidget
             'UPDATE user_widgets SET config = ? WHERE user_id = ? AND widget_key = ?'
         );
         return $stmt->execute([json_encode($config), $userId, $key]);
+    }
+
+    /**
+     * Reorganiza todos los widgets visibles del usuario evitando solapamientos.
+     * Tipo tetris: cada widget intenta su posición preferida, si está ocupada
+     * busca la siguiente celda libre escaneando a la derecha y luego hacia abajo.
+     *
+     * @param ?string $priorityKey Si se pasa, ese widget se coloca primero
+     *                             (preserva su posición tras un drag/resize).
+     * @return array{string, array{col:int,row:int}} mapa key => {col,row}
+     */
+    public function relayout(int $userId, ?string $priorityKey = null): array
+    {
+        $stmt = $this->conn->prepare(
+            'SELECT widget_key, size, grid_col, grid_row, position
+             FROM user_widgets WHERE user_id = ? AND visible = 1'
+        );
+        $stmt->execute([$userId]);
+        $widgets = $stmt->fetchAll();
+        if (empty($widgets)) return [];
+
+        // Orden: prioridad primero, luego por (row, col, position)
+        usort($widgets, function ($a, $b) use ($priorityKey) {
+            if ($priorityKey) {
+                if ($a['widget_key'] === $priorityKey) return -1;
+                if ($b['widget_key'] === $priorityKey) return 1;
+            }
+            $cmp = ((int)$a['grid_row']) - ((int)$b['grid_row']);
+            if ($cmp !== 0) return $cmp;
+            $cmp = ((int)$a['grid_col']) - ((int)$b['grid_col']);
+            if ($cmp !== 0) return $cmp;
+            return ((int)$a['position']) - ((int)$b['position']);
+        });
+
+        $occupied = [];
+        $final    = [];
+
+        foreach ($widgets as $w) {
+            [$cs, $rs] = self::sizeToSpan($w['size']);
+            $prefCol = max(1, (int)($w['grid_col'] ?: 1));
+            $prefRow = max(1, (int)($w['grid_row'] ?: 1));
+            // Clamp horizontal al grid de 4 columnas
+            if ($prefCol + $cs - 1 > 4) $prefCol = max(1, 5 - $cs);
+
+            [$col, $row] = $this->findFreeCell($occupied, $prefCol, $prefRow, $cs, $rs);
+            for ($cc = 0; $cc < $cs; $cc++) {
+                for ($rr = 0; $rr < $rs; $rr++) {
+                    $occupied[($col + $cc) . '-' . ($row + $rr)] = $w['widget_key'];
+                }
+            }
+            $final[$w['widget_key']] = ['col' => $col, 'row' => $row];
+        }
+
+        // Persistir solo los cambios reales
+        $update = $this->conn->prepare(
+            'UPDATE user_widgets SET grid_col = ?, grid_row = ?
+             WHERE user_id = ? AND widget_key = ?'
+        );
+        foreach ($widgets as $w) {
+            $pos = $final[$w['widget_key']];
+            if ((int)$w['grid_col'] !== $pos['col'] || (int)$w['grid_row'] !== $pos['row']) {
+                $update->execute([$pos['col'], $pos['row'], $userId, $w['widget_key']]);
+            }
+        }
+
+        return $final;
+    }
+
+    private function findFreeCell(array $occupied, int $prefCol, int $prefRow, int $cs, int $rs): array
+    {
+        for ($r = $prefRow; $r < 500; $r++) {
+            // En la fila preferida, comienza por la columna preferida
+            $startCol = ($r === $prefRow) ? $prefCol : 1;
+            for ($c = $startCol; $c <= 5 - $cs; $c++) {
+                if ($this->cellsFree($occupied, $c, $r, $cs, $rs)) return [$c, $r];
+            }
+            // En la fila preferida intenta también columnas anteriores
+            if ($r === $prefRow && $prefCol > 1) {
+                for ($c = 1; $c < $prefCol; $c++) {
+                    if ($this->cellsFree($occupied, $c, $r, $cs, $rs)) return [$c, $r];
+                }
+            }
+        }
+        return [1, 1]; // fallback
+    }
+
+    private function cellsFree(array $occupied, int $col, int $row, int $cs, int $rs): bool
+    {
+        for ($cc = 0; $cc < $cs; $cc++) {
+            for ($rr = 0; $rr < $rs; $rr++) {
+                if (isset($occupied[($col + $cc) . '-' . ($row + $rr)])) return false;
+            }
+        }
+        return true;
     }
 
     public function getConfig(int $userId, string $key): array

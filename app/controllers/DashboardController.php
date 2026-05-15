@@ -28,6 +28,8 @@ class DashboardController
         $userId = $_SESSION['user_id'];
 
         $widgetModel = new UserWidget($conn);
+        // Red de seguridad: corrige cualquier solapamiento heredado antes de renderizar
+        $widgetModel->relayout($userId);
         $widgets     = $widgetModel->getAll($userId, true);
         $registry    = WidgetRegistry::all();
 
