@@ -41,6 +41,27 @@ class Markdown
                 continue;
             }
 
+            // Embed de YouTube / Vimeo (línea sola con URL)
+            if (preg_match('#^(https?://(?:www\.)?(?:youtube\.com/watch\?v=|youtu\.be/|vimeo\.com/)[^\s]+)\s*$#', $line, $m)) {
+                self::closeList($out, $inList);
+                $embed = self::buildEmbed($m[1]);
+                if ($embed) {
+                    $out[] = $embed;
+                    continue;
+                }
+            }
+
+            // Imagen markdown: ![alt](url)
+            if (preg_match('/^!\[([^\]]*)\]\(([^)]+)\)\s*$/', $line, $m)) {
+                self::closeList($out, $inList);
+                $alt = $m[1];
+                $url = $m[2];
+                $out[] = '<figure class="md-figure"><img src="' . $url . '" alt="' . $alt . '" loading="lazy">'
+                       . ($alt ? '<figcaption>' . $alt . '</figcaption>' : '')
+                       . '</figure>';
+                continue;
+            }
+
             // Headings
             if (preg_match('/^(#{1,3})\s+(.*)/', $line, $m)) {
                 self::closeList($out, $inList);
@@ -116,6 +137,12 @@ class Markdown
 
     private static function inline(string $s): string
     {
+        // Imagen inline ![alt](url)
+        $s = preg_replace(
+            '/!\[([^\]]*)\]\(([^)]+)\)/',
+            '<img src="$2" alt="$1" loading="lazy" class="md-inline-img">',
+            $s
+        );
         // Código inline
         $s = preg_replace('/`([^`]+)`/', '<code>$1</code>', $s);
         // Bold
@@ -131,5 +158,24 @@ class Markdown
             $s
         );
         return $s;
+    }
+
+    /** Detecta YouTube / Vimeo y devuelve iframe responsive */
+    private static function buildEmbed(string $url): ?string
+    {
+        // YouTube watch?v=, youtu.be/, embed/
+        if (preg_match('#(?:youtube\.com/watch\?v=|youtu\.be/|youtube\.com/embed/)([A-Za-z0-9_-]{6,})#', $url, $m)) {
+            $id = $m[1];
+            return '<div class="md-embed"><iframe src="https://www.youtube.com/embed/' . $id . '" '
+                 . 'frameborder="0" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" '
+                 . 'allowfullscreen loading="lazy"></iframe></div>';
+        }
+        // Vimeo
+        if (preg_match('#vimeo\.com/(?:video/)?(\d+)#', $url, $m)) {
+            $id = $m[1];
+            return '<div class="md-embed"><iframe src="https://player.vimeo.com/video/' . $id . '" '
+                 . 'frameborder="0" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div>';
+        }
+        return null;
     }
 }
