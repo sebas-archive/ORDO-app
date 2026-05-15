@@ -12,3 +12,4 @@ Thumbs.db
 *.tar.gz
 /public/uploads/*
 !/public/uploads/.gitkeep
+Notion*.png
