@@ -309,7 +309,23 @@ kbd {
     border-radius: 50%;
     font-size: .72rem;
     font-weight: 700;
+    overflow: hidden;
 }
+
+.avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.user-chip {
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+    transition: background var(--transition);
+}
+
+.user-chip:hover { background: var(--surface-3); border-radius: var(--radius-sm); }
 
 .user-name {
     flex: 1;
@@ -1017,6 +1033,70 @@ table input[type="checkbox"]:hover { border-color: var(--success); }
     background: var(--surface-3);
     border-radius: 4px;
     flex-shrink: 0;
+}
+
+/* ── Profile ───────────────────────────────────── */
+.profile-avatar-block {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: .5rem 0 1rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: .5rem;
+}
+
+.profile-avatar-preview {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: var(--purple);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 1.85rem;
+    font-weight: 700;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.profile-avatar-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-avatar-actions {
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+}
+
+.profile-avatar-actions label.btn-sm {
+    cursor: pointer;
+    align-self: flex-start;
+}
+
+.profile-avatar-hint {
+    font-size: .72rem;
+    color: var(--muted);
+}
+
+.form-divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: .85rem 0 .35rem;
+}
+
+.form-section-title {
+    font-size: .82rem;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.form-section-title span {
+    color: var(--muted);
+    font-weight: 400;
+    margin-left: .35rem;
 }
 
 /* ── Comments ──────────────────────────────────── */

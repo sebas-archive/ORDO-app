@@ -1,6 +1,17 @@
 <?php
-$theme = $_COOKIE['theme'] ?? 'light';
+$theme   = $_COOKIE['theme']   ?? 'light';
 $sidebar = $_COOKIE['sidebar'] ?? 'expanded';
+
+// Avatar del usuario activo (cacheado en sesión)
+$userAvatar = $_SESSION['user_avatar'] ?? null;
+if (isset($_SESSION['user_id']) && !isset($_SESSION['user_avatar_loaded'])) {
+    require_once __DIR__ . '/../../config/database.php';
+    $st = $conn->prepare('SELECT avatar FROM users WHERE id = ?');
+    $st->execute([$_SESSION['user_id']]);
+    $userAvatar = $st->fetchColumn() ?: null;
+    $_SESSION['user_avatar'] = $userAvatar;
+    $_SESSION['user_avatar_loaded'] = true;
+}
 ?>
 <!DOCTYPE html>
 <html lang="es" data-theme="<?= htmlspecialchars($theme) ?>" data-sidebar="<?= htmlspecialchars($sidebar) ?>">
@@ -74,13 +85,19 @@ $sidebar = $_COOKIE['sidebar'] ?? 'expanded';
                 <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
                 <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
             </button>
-            <div class="user-chip">
-                <span class="avatar"><?= strtoupper(substr($_SESSION['user_name'], 0, 1)) ?></span>
+            <a href="/profile" class="user-chip" title="Editar perfil">
+                <span class="avatar">
+                    <?php if (!empty($userAvatar)): ?>
+                        <img src="<?= htmlspecialchars($userAvatar) ?>" alt="Avatar">
+                    <?php else: ?>
+                        <?= strtoupper(substr($_SESSION['user_name'], 0, 1)) ?>
+                    <?php endif; ?>
+                </span>
                 <span class="user-name"><?= htmlspecialchars($_SESSION['user_name']) ?></span>
-                <a href="/logout" class="btn-icon" title="Salir" aria-label="Cerrar sesión">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-                </a>
-            </div>
+            </a>
+            <a href="/logout" class="btn-icon" title="Cerrar sesión" aria-label="Cerrar sesión">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            </a>
         </div>
     </aside>
 

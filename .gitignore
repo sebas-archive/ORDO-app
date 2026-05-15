@@ -10,3 +10,5 @@ Thumbs.db
 .vscode/
 *.zip
 *.tar.gz
+/public/uploads/*
+!/public/uploads/.gitkeep
