@@ -18,7 +18,7 @@ if (isset($_SESSION['user_id']) && !isset($_SESSION['user_avatar_loaded'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NotionApp</title>
+    <title>ORDO — Tu espacio de trabajo</title>
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
@@ -28,8 +28,8 @@ if (isset($_SESSION['user_id']) && !isset($_SESSION['user_avatar_loaded'])) {
     <aside class="sidebar" aria-label="Navegación principal">
         <div class="sidebar-top">
             <a href="/dashboard" class="workspace">
-                <span class="workspace-icon">A</span>
-                <span class="workspace-name">Acme Workspace</span>
+                <span class="workspace-icon">O</span>
+                <span class="workspace-name">ORDO</span>
             </a>
             <button class="btn-icon sidebar-toggle" id="sidebarToggle" title="Colapsar sidebar" aria-label="Colapsar sidebar">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="11 17 6 12 11 7"/><polyline points="18 17 13 12 18 7"/></svg>
