@@ -77,7 +77,7 @@ class Markdown
                 continue;
             }
 
-            // Checklist
+            // Checklist (interactivo: sin disabled)
             if (preg_match('/^[-*]\s\[([ xX])\]\s+(.*)/', $line, $m)) {
                 if ($inList !== 'ul-check') {
                     self::closeList($out, $inList);
@@ -85,7 +85,8 @@ class Markdown
                     $inList = 'ul-check';
                 }
                 $checked = ($m[1] === 'x' || $m[1] === 'X') ? ' checked' : '';
-                $out[] = '<li><input type="checkbox" disabled' . $checked . '> ' . self::inline($m[2]) . '</li>';
+                $cls = $checked ? ' class="is-done"' : '';
+                $out[] = '<li' . $cls . '><label><input type="checkbox"' . $checked . '><span>' . self::inline($m[2]) . '</span></label></li>';
                 continue;
             }
 

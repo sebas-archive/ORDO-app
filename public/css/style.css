@@ -1651,44 +1651,85 @@ table input[type="checkbox"]:hover { border-color: var(--success); }
     gap: .35rem;
 }
 
-.notion-editor {
-    padding: 0 4rem;
-    margin-top: -.5rem;
-}
-
-.notion-textarea {
-    width: 100%;
-    min-height: 60vh;
-    padding: 1rem 0;
-    border: none !important;
-    background: transparent !important;
-    font-family: inherit !important;
-    font-size: 1rem !important;
-    line-height: 1.7 !important;
-    color: var(--text);
-    resize: none !important;
-    outline: none !important;
-    font-family: 'SF Mono', 'Monaco', monospace !important;
-    font-size: .92rem !important;
-}
-
-.notion-editor .editor-toolbar {
-    margin-top: .35rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    background: var(--surface-2);
+/* WYSIWYG Toolbar (fija arriba del cuerpo editable) */
+.wysiwyg-toolbar {
     position: sticky;
     top: 0;
-    z-index: 5;
+    z-index: 10;
+    margin: 1rem 4rem 0;
+    padding: .35rem .45rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .15rem;
+    box-shadow: var(--shadow-sm);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.wysiwyg-toolbar button {
+    background: transparent;
+    border: none;
+    color: var(--text-2);
+    padding: .3rem .5rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: .82rem;
+    font-family: inherit;
+    min-width: 28px;
+    transition: all var(--transition);
+}
+
+.wysiwyg-toolbar button:hover {
+    background: var(--surface-2);
+    color: var(--text);
+}
+
+.wysiwyg-toolbar .toolbar-danger {
+    margin-left: auto;
+    color: var(--danger);
+    padding: .3rem .45rem;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: all var(--transition);
+    display: inline-flex;
+    align-items: center;
+}
+
+.wysiwyg-toolbar .toolbar-danger:hover {
+    background: rgba(229,72,77,.1);
+}
+
+.wysiwyg-toolbar .toolbar-sep {
+    width: 1px;
+    height: 18px;
+    background: var(--border);
+    margin: 0 .2rem;
 }
 
 .notion-page-body {
-    padding: 1.5rem 4rem 0;
+    padding: 1.5rem 4rem 5rem;
     max-width: 820px;
     font-size: 1rem;
     line-height: 1.7;
     color: var(--text);
+    outline: none;
+    min-height: 60vh;
 }
+
+.notion-page-body:focus { outline: none; }
+
+.notion-page-body p:empty::before,
+.notion-page-body p:has(br:only-child)::before {
+    content: 'Empieza a escribir...';
+    color: var(--muted-2);
+    pointer-events: none;
+}
+
+.notion-page-body p { min-height: 1.5em; }
 
 .notion-placeholder {
     color: var(--muted);
@@ -1734,8 +1775,60 @@ table input[type="checkbox"]:hover { border-color: var(--success); }
 
 .notion-page-body ul.md-check li {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: .5rem;
+    padding: .15rem 0;
+    transition: opacity var(--transition);
+}
+
+.notion-page-body ul.md-check li.is-done {
+    opacity: .55;
+}
+
+.notion-page-body ul.md-check li.is-done span {
+    text-decoration: line-through;
+}
+
+.notion-page-body ul.md-check label {
+    display: flex;
+    align-items: flex-start;
+    gap: .5rem;
+    cursor: pointer;
+    width: 100%;
+}
+
+.notion-page-body ul.md-check input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    min-width: 18px;
+    margin-top: 4px;
+    border: 2px solid var(--border-2);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all var(--transition);
+    position: relative;
+    background: var(--surface);
+}
+
+.notion-page-body ul.md-check input[type="checkbox"]:hover {
+    border-color: var(--text);
+}
+
+.notion-page-body ul.md-check input[type="checkbox"]:checked {
+    background: var(--success);
+    border-color: var(--success);
+}
+
+.notion-page-body ul.md-check input[type="checkbox"]:checked::after {
+    content: '';
+    position: absolute;
+    top: 1px; left: 4px;
+    width: 5px; height: 9px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
 }
 
 .notion-page-body li { margin: .15rem 0; }

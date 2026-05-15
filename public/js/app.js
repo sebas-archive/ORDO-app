@@ -317,23 +317,20 @@
         }, 3000);
     }
 
-    // ── Notes Inline Edit (auto-save) ────────────
+    // ── Notes WYSIWYG (edición directa estilo Notion) ────
     const notionPage = document.querySelector('.notion-page[data-id]');
     if (notionPage) {
-        const noteId       = notionPage.dataset.id;
-        const titleEl      = notionPage.querySelector('.notion-page-title');
-        const emojiBtnEl   = notionPage.querySelector('#emojiBtn');
-        const renderedEl   = notionPage.querySelector('#renderedContent');
-        const editEl       = notionPage.querySelector('#editContent');
-        const contentArea  = notionPage.querySelector('#contentArea');
-        const toggleBtn    = notionPage.querySelector('#toggleEdit');
-        const toggleLbl    = notionPage.querySelector('#toggleEditLabel');
-        const saveStatus   = notionPage.querySelector('#saveStatus');
-        const updatedAtEl  = notionPage.querySelector('#updatedAt');
-        const coverEl      = notionPage.querySelector('#coverEl');
-        const changeColor  = notionPage.querySelector('#changeColorBtn');
-        const colorFloat   = notionPage.querySelector('#colorPickerFloat');
-        const sidebarItem  = document.querySelector('.notes-list-item.is-active');
+        const noteId      = notionPage.dataset.id;
+        const titleEl     = notionPage.querySelector('.notion-page-title');
+        const emojiBtnEl  = notionPage.querySelector('#emojiBtn');
+        const renderedEl  = notionPage.querySelector('#renderedContent');
+        const saveStatus  = notionPage.querySelector('#saveStatus');
+        const updatedAtEl = notionPage.querySelector('#updatedAt');
+        const coverEl     = notionPage.querySelector('#coverEl');
+        const changeColor = notionPage.querySelector('#changeColorBtn');
+        const colorFloat  = notionPage.querySelector('#colorPickerFloat');
+        const toolbar     = notionPage.querySelector('[data-wysiwyg-toolbar]');
+        const sidebarItem = document.querySelector('.notes-list-item.is-active');
 
         let saveTimer = null;
         let saving = false;
@@ -373,30 +370,188 @@
             }
         };
 
-        const debounceSave = (payload) => {
+        const debounceSave = (payload, delay = 900) => {
             clearTimeout(saveTimer);
             setStatus('Escribiendo…', true);
-            saveTimer = setTimeout(() => saveField(payload), 800);
+            saveTimer = setTimeout(() => saveField(payload), delay);
         };
 
-        // ── Título inline ────────────
+        // ─── HTML → Markdown ──────────
+        const htmlToMd = (root) => {
+            const walk = (n) => {
+                if (n.nodeType === 3) return n.textContent; // text
+                if (n.nodeType !== 1) return '';
+                const tag = n.tagName.toLowerCase();
+                const inner = () => Array.from(n.childNodes).map(walk).join('');
+
+                switch (tag) {
+                    case 'h1': return '# '   + inner().trim() + '\n\n';
+                    case 'h2': return '## '  + inner().trim() + '\n\n';
+                    case 'h3': return '### ' + inner().trim() + '\n\n';
+                    case 'p':  return inner().trim() + '\n\n';
+                    case 'br': return '\n';
+                    case 'hr': return '---\n\n';
+                    case 'blockquote': return '> ' + inner().trim().replace(/\n/g, '\n> ') + '\n\n';
+                    case 'strong': case 'b': return '**' + inner() + '**';
+                    case 'em':     case 'i': return '_'  + inner() + '_';
+                    case 'del':    case 's': case 'strike': return '~~' + inner() + '~~';
+                    case 'u': return '<u>' + inner() + '</u>';
+                    case 'code':
+                        if (n.parentElement?.tagName.toLowerCase() === 'pre') return inner();
+                        return '`' + inner() + '`';
+                    case 'pre': {
+                        const code = n.querySelector('code');
+                        return '```\n' + (code ? code.textContent : n.textContent) + '\n```\n\n';
+                    }
+                    case 'ul': {
+                        const isCheck = n.classList.contains('md-check') ||
+                                        n.querySelector(':scope > li > label > input[type=checkbox]') ||
+                                        n.querySelector(':scope > li > input[type=checkbox]');
+                        let s = '';
+                        n.querySelectorAll(':scope > li').forEach(li => {
+                            if (isCheck) {
+                                const cb = li.querySelector('input[type="checkbox"]');
+                                const ck = cb && cb.checked ? 'x' : ' ';
+                                const txt = (li.querySelector('span') || li).textContent.trim();
+                                s += `- [${ck}] ${txt}\n`;
+                            } else {
+                                s += '- ' + walkInline(li).trim() + '\n';
+                            }
+                        });
+                        return s + '\n';
+                    }
+                    case 'ol': {
+                        let s = ''; let i = 1;
+                        n.querySelectorAll(':scope > li').forEach(li => {
+                            s += `${i}. ${walkInline(li).trim()}\n`;
+                            i++;
+                        });
+                        return s + '\n';
+                    }
+                    case 'a': return '[' + inner() + '](' + (n.getAttribute('href') || '') + ')';
+                    case 'img': return '![' + (n.alt || '') + '](' + n.src + ')\n';
+                    case 'figure': return inner();
+                    case 'figcaption': return '';
+                    case 'iframe': {
+                        const src = n.src || '';
+                        if (src.includes('youtube.com/embed/')) {
+                            const id = src.split('/embed/')[1].split(/[?&]/)[0];
+                            return `https://www.youtube.com/watch?v=${id}\n\n`;
+                        }
+                        if (src.includes('player.vimeo.com/video/')) {
+                            const id = src.split('/video/')[1].split(/[?&]/)[0];
+                            return `https://vimeo.com/${id}\n\n`;
+                        }
+                        return '';
+                    }
+                    case 'div':
+                        if (n.classList.contains('md-embed')) return inner();
+                        // div suelto del navegador (línea nueva)
+                        return inner() + (n.nextSibling ? '\n' : '');
+                    case 'label':
+                    case 'span':
+                        return inner();
+                    default:
+                        return inner();
+                }
+            };
+            const walkInline = (el) => Array.from(el.childNodes)
+                .filter(n => !(n.nodeType === 1 && n.tagName === 'INPUT'))
+                .map(walk).join('');
+
+            return Array.from(root.childNodes).map(walk).join('')
+                .replace(/\n{3,}/g, '\n\n').trim();
+        };
+
+        const saveBody = () => {
+            const md = htmlToMd(renderedEl);
+            renderedEl.dataset.raw = md;
+            debounceSave({ content: md });
+        };
+
+        // ─── Título ────────────────────
         titleEl?.addEventListener('input', () => {
-            const newTitle = titleEl.textContent.trim() || 'Sin título';
-            debounceSave({ title: newTitle });
-            // Actualiza el sidebar al vuelo
-            if (sidebarItem) {
-                sidebarItem.querySelector('.notes-list-title').textContent = newTitle;
-            }
+            const t = titleEl.textContent.trim() || 'Sin título';
+            debounceSave({ title: t });
+            if (sidebarItem) sidebarItem.querySelector('.notes-list-title').textContent = t;
         });
 
         titleEl?.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') {
                 e.preventDefault();
-                titleEl.blur();
+                renderedEl?.focus();
             }
         });
 
-        // ── Emoji ────────────────────
+        // ─── Body editable ─────────────
+        renderedEl?.addEventListener('input', saveBody);
+
+        // Checkboxes interactivos
+        renderedEl?.addEventListener('change', (e) => {
+            const cb = e.target.closest('input[type="checkbox"]');
+            if (!cb) return;
+            const li = cb.closest('li');
+            if (li) li.classList.toggle('is-done', cb.checked);
+            saveBody();
+        });
+
+        // Click en checkbox: que no entre en modo edición de texto
+        renderedEl?.addEventListener('mousedown', (e) => {
+            if (e.target.closest('input[type="checkbox"]')) {
+                e.stopPropagation();
+            }
+        });
+
+        // ─── Toolbar (execCommand) ─────
+        toolbar?.addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-cmd]');
+            if (!btn) return;
+            e.preventDefault();
+            const cmd = btn.dataset.cmd;
+            const arg = btn.dataset.arg;
+
+            renderedEl.focus();
+
+            if (cmd === 'insertChecklist') {
+                // Inserta una checklist UL.md-check
+                const html = '<ul class="md-check"><li><label><input type="checkbox"><span>Item</span></label></li></ul>';
+                document.execCommand('insertHTML', false, html);
+            } else if (cmd === 'insertLink') {
+                const url = prompt('URL del enlace:');
+                if (url) document.execCommand('createLink', false, url);
+            } else if (cmd === 'insertImage') {
+                const url = prompt('URL de la imagen:');
+                if (url) document.execCommand('insertHTML', false,
+                    `<figure class="md-figure"><img src="${url}" alt="" loading="lazy"></figure>`);
+            } else if (cmd === 'insertEmbed') {
+                const url = prompt('URL de YouTube o Vimeo:');
+                if (url) {
+                    let embed = null;
+                    const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{6,})/);
+                    const vm = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+                    if (yt) embed = `<div class="md-embed"><iframe src="https://www.youtube.com/embed/${yt[1]}" frameborder="0" allowfullscreen></iframe></div>`;
+                    else if (vm) embed = `<div class="md-embed"><iframe src="https://player.vimeo.com/video/${vm[1]}" frameborder="0" allowfullscreen></iframe></div>`;
+                    if (embed) document.execCommand('insertHTML', false, embed);
+                }
+            } else {
+                document.execCommand(cmd, false, arg || null);
+            }
+            saveBody();
+        });
+
+        // ─── Atajos de teclado ──────────
+        renderedEl?.addEventListener('keydown', (e) => {
+            const isMac = navigator.platform.toUpperCase().includes('MAC');
+            const ctrl = isMac ? e.metaKey : e.ctrlKey;
+            if (!ctrl) return;
+            const k = e.key.toLowerCase();
+            if (k === 'b') { e.preventDefault(); document.execCommand('bold'); saveBody(); }
+            else if (k === 'i') { e.preventDefault(); document.execCommand('italic'); saveBody(); }
+            else if (k === 'u') { e.preventDefault(); document.execCommand('underline'); saveBody(); }
+            else if (k === 's') { e.preventDefault(); clearTimeout(saveTimer); saveBody(); }
+        });
+
+        // ─── Emoji ──────────────────────
         if (emojiBtnEl) {
             const picker = document.getElementById('emojiPicker');
 
@@ -413,63 +568,17 @@
                 emojiBtnEl.dataset.emoji = newEmoji;
                 picker.hidden = true;
                 saveField({ emoji: newEmoji });
-                if (sidebarItem) {
-                    sidebarItem.querySelector('.notes-list-emoji').textContent = newEmoji;
-                }
+                if (sidebarItem) sidebarItem.querySelector('.notes-list-emoji').textContent = newEmoji;
             });
 
             document.addEventListener('click', (e) => {
-                if (picker && !picker.hidden &&
-                    !picker.contains(e.target) && e.target !== emojiBtnEl) {
+                if (picker && !picker.hidden && !picker.contains(e.target) && e.target !== emojiBtnEl) {
                     picker.hidden = true;
                 }
             });
         }
 
-        // ── Toggle Editor / Preview ──
-        toggleBtn?.addEventListener('click', () => {
-            const isEditing = !editEl.hidden;
-            if (isEditing) {
-                // Salir de modo edit: re-render rendered (server lo hizo en next reload)
-                editEl.hidden = true;
-                renderedEl.hidden = false;
-                toggleLbl.textContent = 'Editar contenido';
-                // Hacer un client-side rough render usando el HTML guardado
-                clientMarkdownRender();
-            } else {
-                renderedEl.hidden = true;
-                editEl.hidden = false;
-                toggleLbl.textContent = 'Vista previa';
-                setTimeout(() => contentArea?.focus(), 50);
-            }
-        });
-
-        // ── Contenido auto-save ──────
-        contentArea?.addEventListener('input', () => {
-            const val = contentArea.value;
-            renderedEl.dataset.raw = val;
-            debounceSave({ content: val });
-        });
-
-        contentArea?.addEventListener('blur', () => {
-            clearTimeout(saveTimer);
-            saveField({ content: contentArea.value });
-        });
-
-        // Re-render client-side (basico, recarga el HTML)
-        const clientMarkdownRender = () => {
-            // Recarga rápida vía fetch del propio notes page para tener el markdown server-rendered
-            fetch(`/notes?id=${noteId}`)
-                .then(r => r.text())
-                .then(html => {
-                    const tmp = document.createElement('div');
-                    tmp.innerHTML = html;
-                    const newRendered = tmp.querySelector('#renderedContent');
-                    if (newRendered) renderedEl.innerHTML = newRendered.innerHTML;
-                });
-        };
-
-        // ── Cover color ──────────────
+        // ─── Cover color ────────────────
         changeColor?.addEventListener('click', (e) => {
             e.stopPropagation();
             colorFloat.hidden = !colorFloat.hidden;
@@ -490,16 +599,6 @@
             if (colorFloat && !colorFloat.hidden &&
                 !colorFloat.contains(e.target) && e.target !== changeColor) {
                 colorFloat.hidden = true;
-            }
-        });
-
-        // Atajos: Ctrl+E toggle edit
-        document.addEventListener('keydown', (e) => {
-            const isMac = navigator.platform.toUpperCase().includes('MAC');
-            const ctrl = isMac ? e.metaKey : e.ctrlKey;
-            if (ctrl && e.key.toLowerCase() === 'e') {
-                e.preventDefault();
-                toggleBtn?.click();
             }
         });
     }
