@@ -246,29 +246,38 @@ foreach ($goals as [$t, $d, $lvl, $em, $c, $p, $dl]) {
 }
 echo "✓ " . count($goals) . " metas\n";
 
-// ─── 11. Movimientos financieros ──────────────────────────
+// ─── 11. Movimientos financieros (todo en COP) ────────────
 $entries = [
     // este mes
-    ['Salario mensual',         'Salario',       3000.00, 'income',  '-5 days'],
-    ['Proyecto freelance',      'Freelance',      850.00, 'income',  '-12 days'],
-    ['Renta',                   'Vivienda',      1200.00, 'expense', '-2 days'],
-    ['Mercado semana 1',        'Comida',         180.50, 'expense', '-20 days'],
-    ['Mercado semana 2',        'Comida',         210.00, 'expense', '-13 days'],
-    ['Restaurante con amigos',  'Comida',          75.00, 'expense', '-7 days'],
-    ['Uber al aeropuerto',      'Transporte',      35.00, 'expense', '-4 days'],
-    ['Bus mensual',              'Transporte',      45.00, 'expense', '-15 days'],
-    ['Spotify',                 'Suscripciones',   10.99, 'expense', '-10 days'],
-    ['Netflix',                 'Suscripciones',   15.49, 'expense', '-10 days'],
-    ['Farmacia',                'Salud',           42.00, 'expense', '-8 days'],
-    ['Cine',                    'Entretenimiento', 22.00, 'expense', '-6 days'],
-    ['Concierto',               'Entretenimiento', 65.00, 'expense', '-18 days'],
+    ['Salario mensual',         'Salario',       3500000, 'income',  '-5 days'],
+    ['Proyecto freelance',      'Freelance',     1500000, 'income',  '-12 days'],
+    ['Reembolso Devolución',    'Freelance',      120000, 'income',  '-3 days'],
+    ['Renta apartamento',       'Vivienda',      1800000, 'expense', '-2 days'],
+    ['Servicios públicos',      'Vivienda',       180000, 'expense', '-3 days'],
+    ['Mercado semana 1',        'Comida',         280000, 'expense', '-20 days'],
+    ['Mercado semana 2',        'Comida',         310000, 'expense', '-13 days'],
+    ['Almuerzos del mes',       'Comida',         220000, 'expense', '-8 days'],
+    ['Restaurante con amigos',  'Comida',         145000, 'expense', '-7 days'],
+    ['Uber al aeropuerto',      'Transporte',      45000, 'expense', '-4 days'],
+    ['TransMilenio mensual',    'Transporte',     108000, 'expense', '-15 days'],
+    ['Gasolina',                'Transporte',     130000, 'expense', '-9 days'],
+    ['Spotify Premium',         'Suscripciones',   16900, 'expense', '-10 days'],
+    ['Netflix',                 'Suscripciones',   38900, 'expense', '-10 days'],
+    ['YouTube Premium',         'Suscripciones',   17900, 'expense', '-10 days'],
+    ['Farmacia',                'Salud',           85000, 'expense', '-8 days'],
+    ['Gimnasio',                'Salud',           95000, 'expense', '-15 days'],
+    ['Cine',                    'Entretenimiento', 48000, 'expense', '-6 days'],
+    ['Concierto',               'Entretenimiento',280000, 'expense', '-18 days'],
+    ['Café con amigos',         'Entretenimiento', 32000, 'expense', '-2 days'],
 
     // mes pasado
-    ['Salario mes pasado',      'Salario',       3000.00, 'income',  '-35 days'],
-    ['Renta mes pasado',        'Vivienda',      1200.00, 'expense', '-32 days'],
-    ['Mercado',                 'Comida',         420.00, 'expense', '-40 days'],
-    ['Transporte',              'Transporte',     120.00, 'expense', '-38 days'],
-    ['Suscripciones',           'Suscripciones',   26.48, 'expense', '-40 days'],
+    ['Salario mes pasado',      'Salario',       3500000, 'income',  '-35 days'],
+    ['Bono trimestral',         'Salario',        800000, 'income',  '-30 days'],
+    ['Renta mes pasado',        'Vivienda',      1800000, 'expense', '-32 days'],
+    ['Mercado',                 'Comida',         620000, 'expense', '-40 days'],
+    ['Transporte',              'Transporte',     180000, 'expense', '-38 days'],
+    ['Suscripciones',           'Suscripciones',   73700, 'expense', '-40 days'],
+    ['Doctor',                  'Salud',          150000, 'expense', '-42 days'],
 ];
 foreach ($entries as [$desc, $cat, $amt, $type, $when]) {
     $catId = $catIds[$cat] ?? null;
