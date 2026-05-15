@@ -135,4 +135,87 @@
             setTimeout(() => flash.remove(), 300);
         }, 3000);
     }
+
+    // ── Kanban Drag & Drop ───────────────────────
+    const kanban = document.getElementById('kanban');
+    if (kanban) {
+        let dragId = null;
+        let dragCard = null;
+
+        kanban.addEventListener('dragstart', (e) => {
+            const card = e.target.closest('.kanban-card');
+            if (!card) return;
+            dragId = card.dataset.id;
+            dragCard = card;
+            card.classList.add('is-dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        });
+
+        kanban.addEventListener('dragend', () => {
+            dragCard?.classList.remove('is-dragging');
+            document.querySelectorAll('.kanban-list').forEach(l => l.classList.remove('is-drag-over'));
+            dragId = null;
+            dragCard = null;
+        });
+
+        kanban.addEventListener('dragover', (e) => {
+            const list = e.target.closest('.kanban-list');
+            if (!list) return;
+            e.preventDefault();
+            list.classList.add('is-drag-over');
+        });
+
+        kanban.addEventListener('dragleave', (e) => {
+            const list = e.target.closest('.kanban-list');
+            if (list && !list.contains(e.relatedTarget)) {
+                list.classList.remove('is-drag-over');
+            }
+        });
+
+        kanban.addEventListener('drop', async (e) => {
+            const list = e.target.closest('.kanban-list');
+            if (!list || !dragId || !dragCard) return;
+            e.preventDefault();
+
+            const newStatus = list.dataset.status;
+            const oldList = dragCard.parentElement;
+            if (oldList === list) {
+                list.classList.remove('is-drag-over');
+                return;
+            }
+
+            // Mover en DOM
+            const emptyMsg = list.querySelector('.kanban-empty');
+            emptyMsg?.remove();
+            list.appendChild(dragCard);
+            list.classList.remove('is-drag-over');
+
+            // Recontar
+            const updateCount = (el) => {
+                const col = el.closest('.kanban-column');
+                if (!col) return;
+                const count = col.querySelectorAll('.kanban-card').length;
+                col.querySelector('.kanban-count').textContent = count;
+                if (count === 0 && !col.querySelector('.kanban-empty')) {
+                    const p = document.createElement('p');
+                    p.className = 'kanban-empty';
+                    p.textContent = 'Arrastra tareas aquí';
+                    col.querySelector('.kanban-list').appendChild(p);
+                }
+            };
+            updateCount(list);
+            updateCount(oldList);
+
+            // Persistir
+            try {
+                await fetch('/tasks/move', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: dragId, status: newStatus })
+                });
+            } catch (err) {
+                console.error('Error moviendo tarea:', err);
+            }
+        });
+    }
 })();
