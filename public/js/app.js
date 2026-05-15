@@ -339,11 +339,16 @@
             if (!w) return;
 
             if (resizeBtn) {
+                const SIZE_SPAN = { small:[1,1], medium:[2,1], large:[2,2], wide:[4,1] };
                 const idx = SIZE_CYCLE.indexOf(w.dataset.size);
                 const next = SIZE_CYCLE[(idx + 1) % SIZE_CYCLE.length];
                 w.dataset.size = next;
                 w.classList.remove('widget-small','widget-medium','widget-large','widget-wide');
                 w.classList.add('widget-' + next);
+
+                const [cs, rs] = SIZE_SPAN[next] || [1,1];
+                w.style.gridColumn = `${w.dataset.col} / span ${cs}`;
+                w.style.gridRow    = `${w.dataset.row} / span ${rs}`;
 
                 await fetch('/widgets/resize', {
                     method: 'POST',
