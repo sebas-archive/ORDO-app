@@ -230,6 +230,46 @@ switch ($request) {
         $ctrl->apiAck((int)($_GET['id'] ?? 0));
         break;
 
+    // ── Projects ────────────────────────────────
+    case 'projects':
+        require_once __DIR__ . '/app/controllers/ProjectController.php';
+        $ctrl = new ProjectController();
+        $ctrl->index();
+        break;
+
+    case 'projects/show':
+        require_once __DIR__ . '/app/controllers/ProjectController.php';
+        $ctrl = new ProjectController();
+        $ctrl->show((int)($_GET['id'] ?? 0));
+        break;
+
+    case 'projects/create':
+        require_once __DIR__ . '/app/controllers/ProjectController.php';
+        $ctrl = new ProjectController();
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $ctrl->store($_POST);
+        } else {
+            $ctrl->create();
+        }
+        break;
+
+    case 'projects/edit':
+        require_once __DIR__ . '/app/controllers/ProjectController.php';
+        $ctrl = new ProjectController();
+        $id = (int) ($_GET['id'] ?? 0);
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $ctrl->update($id, $_POST);
+        } else {
+            $ctrl->edit($id);
+        }
+        break;
+
+    case 'projects/delete':
+        require_once __DIR__ . '/app/controllers/ProjectController.php';
+        $ctrl = new ProjectController();
+        $ctrl->delete((int)($_GET['id'] ?? 0));
+        break;
+
     // ── Templates ───────────────────────────────
     case 'templates':
         require_once __DIR__ . '/app/controllers/TemplateController.php';

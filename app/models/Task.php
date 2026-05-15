@@ -47,12 +47,13 @@ class Task
     public function create(array $data, int $userId): int
     {
         $stmt = $this->conn->prepare(
-            'INSERT INTO tasks (user_id, parent_id, title, description, priority, due_date, reminder_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?)'
+            'INSERT INTO tasks (user_id, parent_id, project_id, title, description, priority, due_date, reminder_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
         );
         $stmt->execute([
             $userId,
-            !empty($data['parent_id']) ? (int) $data['parent_id'] : null,
+            !empty($data['parent_id'])  ? (int) $data['parent_id']  : null,
+            !empty($data['project_id']) ? (int) $data['project_id'] : null,
             htmlspecialchars($data['title']),
             htmlspecialchars($data['description'] ?? ''),
             $data['priority'] ?? 'medium',
@@ -65,7 +66,7 @@ class Task
     public function update(int $id, array $data): bool
     {
         $stmt = $this->conn->prepare(
-            'UPDATE tasks SET title = ?, description = ?, priority = ?, due_date = ?, reminder_at = ?
+            'UPDATE tasks SET title = ?, description = ?, priority = ?, due_date = ?, reminder_at = ?, project_id = ?
              WHERE id = ?'
         );
         return $stmt->execute([
@@ -74,6 +75,7 @@ class Task
             $data['priority'] ?? 'medium',
             $data['due_date'] ?: null,
             $data['reminder_at'] ?: null,
+            !empty($data['project_id']) ? (int)$data['project_id'] : null,
             $id,
         ]);
     }
