@@ -150,7 +150,41 @@ a { color: inherit; }
     display: none;
 }
 
-[data-sidebar="collapsed"] .sidebar { padding: .85rem .35rem; }
+[data-sidebar="collapsed"] .sidebar { padding: .65rem .25rem; }
+
+[data-sidebar="collapsed"] .sidebar-top {
+    flex-direction: column;
+    gap: .35rem;
+    padding: 0;
+}
+
+[data-sidebar="collapsed"] .workspace {
+    flex: none;
+    padding: .2rem;
+    justify-content: center;
+}
+
+[data-sidebar="collapsed"] .search-trigger {
+    justify-content: center;
+    padding: .45rem;
+}
+
+[data-sidebar="collapsed"] .nav-item {
+    justify-content: center;
+    padding: .42rem;
+}
+
+[data-sidebar="collapsed"] .sidebar-bottom {
+    flex-direction: column;
+    gap: .25rem;
+    align-items: center;
+    padding-top: .55rem;
+}
+
+[data-sidebar="collapsed"] .user-chip {
+    justify-content: center;
+    padding: .2rem;
+}
 
 .btn-icon {
     background: transparent;
