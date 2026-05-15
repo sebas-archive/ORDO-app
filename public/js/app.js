@@ -307,6 +307,301 @@
         setInterval(checkReminders, 20000);
     }
 
+    // ── Dashboard Widget System ──────────────────
+    const grid          = document.getElementById('widgetGrid');
+    const addBtn        = document.getElementById('addWidgetBtn');
+    const editBtn       = document.getElementById('editLayoutBtn');
+    const widgetModal   = document.getElementById('widgetModal');
+    const widgetCatalog = document.getElementById('widgetCatalog');
+    const closeModal    = document.getElementById('closeWidgetModal');
+
+    if (grid) {
+        const SIZE_CYCLE = ['small', 'medium', 'large', 'wide'];
+        let editing = false;
+
+        const setEditingMode = (on) => {
+            editing = on;
+            grid.classList.toggle('is-editing', on);
+            grid.querySelectorAll('.widget').forEach(w => {
+                w.setAttribute('draggable', on ? 'true' : 'false');
+            });
+            editBtn.dataset.editing = on ? '1' : '0';
+            editBtn.querySelector('span').textContent = on ? '✓ Listo' : 'Editar layout';
+        };
+
+        editBtn?.addEventListener('click', () => setEditingMode(!editing));
+
+        // ─── Resize ciclar tamaño ──────────────
+        grid.addEventListener('click', async (e) => {
+            const resizeBtn = e.target.closest('[data-resize]');
+            const removeBtn = e.target.closest('[data-remove]');
+            const w = e.target.closest('.widget');
+            if (!w) return;
+
+            if (resizeBtn) {
+                const idx = SIZE_CYCLE.indexOf(w.dataset.size);
+                const next = SIZE_CYCLE[(idx + 1) % SIZE_CYCLE.length];
+                w.dataset.size = next;
+                w.classList.remove('widget-small','widget-medium','widget-large','widget-wide');
+                w.classList.add('widget-' + next);
+
+                await fetch('/widgets/resize', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ key: w.dataset.key, size: next }),
+                });
+                return;
+            }
+
+            if (removeBtn) {
+                if (!confirm('¿Quitar este widget del dashboard?')) return;
+                await fetch('/widgets/remove', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ key: w.dataset.key }),
+                });
+                w.style.opacity = '0';
+                w.style.transform = 'scale(.9)';
+                setTimeout(() => w.remove(), 200);
+                return;
+            }
+        });
+
+        // ─── Drag and drop reorder ─────────────
+        let dragEl = null;
+
+        grid.addEventListener('dragstart', (e) => {
+            const w = e.target.closest('.widget');
+            if (!w || !editing) { e.preventDefault(); return; }
+            dragEl = w;
+            w.classList.add('is-dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        });
+
+        grid.addEventListener('dragend', () => {
+            dragEl?.classList.remove('is-dragging');
+            dragEl = null;
+            saveOrder();
+        });
+
+        grid.addEventListener('dragover', (e) => {
+            if (!dragEl) return;
+            e.preventDefault();
+            const target = e.target.closest('.widget');
+            if (!target || target === dragEl) return;
+            const rect = target.getBoundingClientRect();
+            const after = (e.clientY - rect.top) > rect.height / 2;
+            if (after) target.after(dragEl);
+            else target.before(dragEl);
+        });
+
+        const saveOrder = async () => {
+            const keys = Array.from(grid.querySelectorAll('.widget')).map(w => w.dataset.key);
+            await fetch('/widgets/reorder', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ keys }),
+            });
+        };
+
+        // ─── Add widget modal ──────────────────
+        const openModal = async () => {
+            widgetModal.hidden = false;
+            const res = await fetch('/widgets/available');
+            const data = await res.json();
+            widgetCatalog.innerHTML = data.widgets.map(w => `
+                <button type="button" class="widget-cat-item ${w.visible ? 'is-added' : ''}" data-add-key="${w.key}" ${w.visible ? 'disabled' : ''}>
+                    <span class="wc-icon">${w.icon}</span>
+                    <div class="wc-info">
+                        <strong>${w.title}</strong>
+                        <small>${w.description}</small>
+                    </div>
+                    <span class="wc-status">${w.visible ? '✓ Añadido' : '+'}</span>
+                </button>
+            `).join('');
+        };
+
+        addBtn?.addEventListener('click', openModal);
+        closeModal?.addEventListener('click', () => widgetModal.hidden = true);
+        widgetModal?.addEventListener('click', (e) => {
+            if (e.target === widgetModal) widgetModal.hidden = true;
+        });
+
+        widgetCatalog?.addEventListener('click', async (e) => {
+            const btn = e.target.closest('[data-add-key]');
+            if (!btn || btn.disabled) return;
+            const key = btn.dataset.addKey;
+            await fetch('/widgets/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ key }),
+            });
+            // Recargar dashboard para que aparezca el widget renderizado
+            location.reload();
+        });
+
+        // ─── Clock widget ──────────────────────
+        const updateClock = () => {
+            grid.querySelectorAll('[data-clock]').forEach(c => {
+                const now = new Date();
+                const t = c.querySelector('[data-clock-time]');
+                const d = c.querySelector('[data-clock-date]');
+                if (t) t.textContent = now.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
+                if (d) d.textContent = now.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' });
+            });
+        };
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        // ─── Pomodoro widget ───────────────────
+        grid.querySelectorAll('[data-pomodoro]').forEach(pom => {
+            const display = pom.querySelector('[data-pomodoro-time]');
+            const toggleBtn = pom.querySelector('[data-pomodoro-toggle]');
+            const resetBtn  = pom.querySelector('[data-pomodoro-reset]');
+            const modeBtns  = pom.querySelectorAll('[data-pomodoro-set]');
+            const ring      = pom.querySelector('.wp-progress');
+            const DASH = 326.7;
+
+            let totalSec = 25 * 60;
+            let remaining = totalSec;
+            let timer = null;
+            let running = false;
+
+            const render = () => {
+                const m = Math.floor(remaining / 60);
+                const s = remaining % 60;
+                display.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+                if (ring) {
+                    const pct = remaining / totalSec;
+                    ring.style.strokeDashoffset = (DASH * (1 - pct)).toFixed(2);
+                }
+            };
+
+            const setMode = (mins) => {
+                stop();
+                totalSec = mins * 60;
+                remaining = totalSec;
+                modeBtns.forEach(b => b.classList.toggle('is-active', parseInt(b.dataset.pomodoroSet) === mins));
+                render();
+            };
+
+            const start = () => {
+                running = true;
+                toggleBtn.textContent = '⏸ Pausar';
+                timer = setInterval(() => {
+                    remaining--;
+                    if (remaining <= 0) {
+                        stop();
+                        remaining = 0;
+                        playPomodoroBeep();
+                    }
+                    render();
+                }, 1000);
+            };
+
+            const stop = () => {
+                running = false;
+                toggleBtn.textContent = '▶ Iniciar';
+                clearInterval(timer);
+            };
+
+            const playPomodoroBeep = () => {
+                try {
+                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    [880, 660, 880].forEach((f, i) => setTimeout(() => {
+                        const o = ctx.createOscillator();
+                        const g = ctx.createGain();
+                        o.frequency.value = f;
+                        g.gain.value = 0.25;
+                        o.connect(g); g.connect(ctx.destination);
+                        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+                        o.start();
+                        o.stop(ctx.currentTime + 0.4);
+                    }, i * 250));
+                } catch (e) { /* sin audio */ }
+            };
+
+            toggleBtn?.addEventListener('click', () => running ? stop() : start());
+            resetBtn?.addEventListener('click', () => { stop(); remaining = totalSec; render(); });
+            modeBtns.forEach(b => b.addEventListener('click', () => setMode(parseInt(b.dataset.pomodoroSet))));
+
+            render();
+        });
+
+        // ─── Weather widget (Open-Meteo, sin API key) ──
+        grid.querySelectorAll('[data-weather]').forEach(async (w) => {
+            const lat = w.dataset.lat;
+            const lon = w.dataset.lon;
+            const loading = w.querySelector('.ww-loading');
+            const body    = w.querySelector('.ww-body');
+            const icon    = w.querySelector('[data-weather-icon]');
+            const temp    = w.querySelector('[data-weather-temp]');
+            const desc    = w.querySelector('[data-weather-desc]');
+
+            const iconMap = {
+                0:['☀️','Despejado'], 1:['🌤️','Mayormente despejado'], 2:['⛅','Parcialmente nublado'], 3:['☁️','Nublado'],
+                45:['🌫️','Niebla'], 48:['🌫️','Niebla'], 51:['🌦️','Lluvia ligera'], 53:['🌦️','Lluvia'], 55:['🌧️','Lluvia fuerte'],
+                61:['🌧️','Lluvia'], 63:['🌧️','Lluvia'], 65:['🌧️','Lluvia intensa'],
+                71:['🌨️','Nieve'], 73:['🌨️','Nieve'], 75:['❄️','Nieve fuerte'],
+                80:['🌦️','Chubascos'], 81:['🌦️','Chubascos'], 82:['⛈️','Tormenta'],
+                95:['⛈️','Tormenta'], 96:['⛈️','Tormenta granizo'], 99:['⛈️','Tormenta fuerte']
+            };
+
+            try {
+                const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
+                const d = await res.json();
+                if (d.current_weather) {
+                    const c = iconMap[d.current_weather.weathercode] || ['🌡️', 'Tiempo'];
+                    icon.textContent = c[0];
+                    temp.textContent = Math.round(d.current_weather.temperature) + '°';
+                    desc.textContent = c[1];
+                    loading.hidden = true;
+                    body.hidden = false;
+                }
+            } catch (e) {
+                loading.textContent = 'Sin conexión';
+            }
+        });
+
+        grid.querySelectorAll('[data-weather-settings]').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const city = prompt('Nombre de tu ciudad:', 'Bogotá');
+                if (!city) return;
+                try {
+                    const res  = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1`);
+                    const data = await res.json();
+                    if (!data.results || !data.results[0]) {
+                        alert('Ciudad no encontrada');
+                        return;
+                    }
+                    const r = data.results[0];
+                    await fetch('/widgets/config', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ key: 'weather', config: { lat: r.latitude, lon: r.longitude, city: r.name } }),
+                    });
+                    location.reload();
+                } catch (e) { alert('Error consultando geocoding'); }
+            });
+        });
+
+        // ─── Spotify widget settings ──────────
+        grid.querySelectorAll('[data-spotify-settings]').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const url = prompt('Pega un link de Spotify (playlist, álbum o track):', 'https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M');
+                if (!url) return;
+                const m = url.match(/spotify\.com\/(playlist|album|track|episode|show)\/([A-Za-z0-9]+)/);
+                if (!m) { alert('Link no válido'); return; }
+                await fetch('/widgets/config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ key: 'spotify', config: { type: m[1], embed: m[2] } }),
+                });
+                location.reload();
+            });
+        });
+    }
+
     // ── Flash auto-dismiss ───────────────────────
     const flash = document.querySelector('.flash');
     if (flash) {
