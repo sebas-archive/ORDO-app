@@ -66,6 +66,7 @@ CREATE TABLE IF NOT EXISTS notes (
   id         INT AUTO_INCREMENT PRIMARY KEY,
   user_id    INT NOT NULL,
   title      VARCHAR(200) NOT NULL,
+  emoji      VARCHAR(10) DEFAULT '📝',
   content    TEXT,
   color      VARCHAR(7) DEFAULT '#fef9c3',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

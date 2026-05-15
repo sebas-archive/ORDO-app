@@ -25,28 +25,31 @@ class Note
         return $stmt->fetch();
     }
 
-    public function create(array $data, int $userId): bool
+    public function create(array $data, int $userId): int
     {
         $stmt = $this->conn->prepare(
-            'INSERT INTO notes (user_id, title, content, color) VALUES (?, ?, ?, ?)'
+            'INSERT INTO notes (user_id, title, emoji, content, color) VALUES (?, ?, ?, ?, ?)'
         );
-        return $stmt->execute([
+        $stmt->execute([
             $userId,
             htmlspecialchars($data['title']),
+            $data['emoji'] ?? '📝',
             htmlspecialchars($data['content'] ?? ''),
-            $data['color'] ?? '#fef9c3',
+            $data['color'] ?? '#ffffff',
         ]);
+        return (int) $this->conn->lastInsertId();
     }
 
     public function update(int $id, array $data): bool
     {
         $stmt = $this->conn->prepare(
-            'UPDATE notes SET title=?, content=?, color=? WHERE id=?'
+            'UPDATE notes SET title = ?, emoji = ?, content = ?, color = ? WHERE id = ?'
         );
         return $stmt->execute([
             htmlspecialchars($data['title']),
+            $data['emoji'] ?? '📝',
             htmlspecialchars($data['content'] ?? ''),
-            $data['color'] ?? '#fef9c3',
+            $data['color'] ?? '#ffffff',
             $id,
         ]);
     }
