@@ -192,6 +192,121 @@
         return div.innerHTML;
     };
 
+    // ── Sonidos generados con Web Audio API ──────
+    let audioCtx = null;
+    const getAudioCtx = () => {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+    };
+
+    const playTone = (freq, duration = 0.2, type = 'sine', volume = 0.3) => {
+        try {
+            const ctx = getAudioCtx();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.value = freq;
+            gain.gain.value = volume;
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+            osc.start(ctx.currentTime);
+            osc.stop(ctx.currentTime + duration);
+        } catch (e) { /* sin permisos de audio */ }
+    };
+
+    const SOUNDS = {
+        bell:  () => { playTone(880, 0.4, 'sine'); setTimeout(() => playTone(660, 0.5, 'sine'), 150); },
+        chime: () => { [523, 659, 784].forEach((f, i) => setTimeout(() => playTone(f, 0.3, 'sine'), i * 130)); },
+        ding:  () => { playTone(1568, 0.18, 'sine', 0.35); setTimeout(() => playTone(1318, 0.32, 'sine', 0.28), 100); },
+        pop:   () => { playTone(440, 0.06, 'sine', 0.4); setTimeout(() => playTone(880, 0.08, 'sine', 0.35), 60); },
+        beep:  () => { playTone(1000, 0.12, 'square', 0.2); setTimeout(() => playTone(1000, 0.12, 'square', 0.2), 180); },
+    };
+
+    const play = (name) => (SOUNDS[name] || SOUNDS.bell)();
+
+    // Preview de sonidos en formulario
+    document.querySelectorAll('.sound-test').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            play(btn.dataset.sound);
+        });
+    });
+
+    // ── Toast de recordatorio ────────────────────
+    const showToast = (reminder) => {
+        const toast = document.createElement('div');
+        toast.className = 'reminder-toast';
+        toast.innerHTML = `
+            <span class="reminder-toast-icon">🔔</span>
+            <div class="reminder-toast-body">
+                <div class="reminder-toast-title">Recordatorio</div>
+                <div class="reminder-toast-text">${reminder.title.replace(/[<>]/g, '')}</div>
+            </div>
+            <button class="reminder-toast-close" title="Cerrar">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        `;
+        document.body.appendChild(toast);
+
+        const dismiss = () => {
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateX(10px)';
+            toast.style.transition = 'all .3s';
+            setTimeout(() => toast.remove(), 300);
+        };
+
+        toast.querySelector('.reminder-toast-close').addEventListener('click', dismiss);
+        setTimeout(dismiss, 8000);
+
+        // Notificación nativa
+        if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification('ORDO · Recordatorio', {
+                body: reminder.title,
+                icon: '/uploads/.gitkeep' // placeholder, opcional
+            });
+        }
+    };
+
+    // ── Polling de recordatorios vencidos ────────
+    const firedIds = new Set();
+
+    const checkReminders = async () => {
+        try {
+            const res = await fetch('/reminders/api/due', {
+                headers: { 'Accept': 'application/json' }
+            });
+            if (!res.ok) return;
+            const data = await res.json();
+            for (const r of (data.reminders || [])) {
+                if (firedIds.has(r.id)) continue;
+                firedIds.add(r.id);
+                showToast(r);
+                play(r.sound || 'bell');
+                // Marca como visto en el server
+                fetch('/reminders/api/ack?id=' + r.id);
+            }
+        } catch (e) { /* silencioso */ }
+    };
+
+    // Solo si estamos logueados (existe el sidebar)
+    if (document.querySelector('.sidebar')) {
+        // Pedir permiso de notificaciones (una vez por sesión)
+        if ('Notification' in window && Notification.permission === 'default') {
+            // Pedir tras una interacción del usuario para evitar bloqueo
+            document.addEventListener('click', function once() {
+                Notification.requestPermission();
+                document.removeEventListener('click', once);
+            }, { once: true });
+        }
+        // Primer chequeo y luego cada 20s
+        checkReminders();
+        setInterval(checkReminders, 20000);
+    }
+
     // ── Flash auto-dismiss ───────────────────────
     const flash = document.querySelector('.flash');
     if (flash) {

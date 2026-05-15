@@ -1154,6 +1154,188 @@ table input[type="checkbox"]:hover { border-color: var(--success); }
     flex-shrink: 0;
 }
 
+/* ── Reminders ─────────────────────────────────── */
+.reminders-list {
+    display: flex;
+    flex-direction: column;
+    gap: .65rem;
+    animation: fadeUp .4s var(--transition);
+}
+
+.reminder-item {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1rem 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    transition: all var(--transition);
+}
+
+.reminder-item:hover {
+    box-shadow: var(--shadow);
+    transform: translateX(2px);
+}
+
+.reminder-item.is-acked { opacity: .55; }
+.reminder-item.is-past:not(.is-acked) {
+    border-color: rgba(229,72,77,.3);
+    background: rgba(229,72,77,.04);
+}
+
+.reminder-time {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 60px;
+    padding-right: 1rem;
+    border-right: 1px solid var(--border);
+}
+
+.reminder-time strong {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.reminder-time span {
+    font-size: .75rem;
+    color: var(--muted);
+}
+
+.reminder-body { flex: 1; min-width: 0; }
+
+.reminder-body h3 {
+    font-size: .95rem;
+    font-weight: 650;
+    margin-bottom: .15rem;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--text);
+}
+
+.reminder-body p {
+    font-size: .82rem;
+    color: var(--muted);
+    margin-bottom: .35rem;
+}
+
+.reminder-meta {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: .72rem;
+}
+
+.reminder-sound {
+    color: var(--muted);
+    font-size: .72rem;
+}
+
+.reminder-actions {
+    display: flex;
+    gap: .35rem;
+}
+
+/* ── Sound Picker ──────────────────────────────── */
+.sound-picker {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: .45rem;
+}
+
+.sound-option input { display: none; }
+
+.sound-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .35rem;
+    padding: .55rem .75rem;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all var(--transition);
+    font-size: .82rem;
+}
+
+.sound-option input:checked + .sound-card {
+    border-color: var(--text);
+    background: var(--surface-2);
+}
+
+.sound-card:hover { border-color: var(--border-2); }
+
+.sound-test {
+    padding: .15rem .5rem !important;
+    font-size: .7rem !important;
+}
+
+/* ── Toast notification (reminder firing) ──────── */
+.reminder-toast {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 200;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+    min-width: 280px;
+    max-width: 360px;
+    animation: slideInRight .3s var(--transition);
+}
+
+@keyframes slideInRight {
+    from { opacity: 0; transform: translateX(20px); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+
+.reminder-toast-icon {
+    font-size: 1.4rem;
+    animation: pulse 1s ease-in-out infinite;
+}
+
+.reminder-toast-body {
+    flex: 1;
+}
+
+.reminder-toast-title {
+    font-size: .65rem;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    margin-bottom: .15rem;
+}
+
+.reminder-toast-text {
+    font-size: .88rem;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.reminder-toast-close {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: var(--muted);
+    padding: .25rem;
+    border-radius: 4px;
+    transition: all var(--transition);
+}
+
+.reminder-toast-close:hover {
+    color: var(--text);
+    background: var(--surface-2);
+}
+
 /* ── Profile ───────────────────────────────────── */
 .profile-avatar-block {
     display: flex;
