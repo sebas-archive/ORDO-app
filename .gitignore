@@ -13,3 +13,5 @@ Thumbs.db
 /public/uploads/*
 !/public/uploads/.gitkeep
 Notion*.png
+images.jpg
+*.jpeg
