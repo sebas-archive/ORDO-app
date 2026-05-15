@@ -230,6 +230,46 @@ switch ($request) {
         $ctrl->apiAck((int)($_GET['id'] ?? 0));
         break;
 
+    // ── Goals ───────────────────────────────────
+    case 'goals':
+        require_once __DIR__ . '/app/controllers/GoalController.php';
+        $ctrl = new GoalController();
+        $ctrl->index();
+        break;
+
+    case 'goals/create':
+        require_once __DIR__ . '/app/controllers/GoalController.php';
+        $ctrl = new GoalController();
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $ctrl->store($_POST);
+        } else {
+            $ctrl->create();
+        }
+        break;
+
+    case 'goals/edit':
+        require_once __DIR__ . '/app/controllers/GoalController.php';
+        $ctrl = new GoalController();
+        $id = (int)($_GET['id'] ?? 0);
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $ctrl->update($id, $_POST);
+        } else {
+            $ctrl->edit($id);
+        }
+        break;
+
+    case 'goals/delete':
+        require_once __DIR__ . '/app/controllers/GoalController.php';
+        $ctrl = new GoalController();
+        $ctrl->delete((int)($_GET['id'] ?? 0));
+        break;
+
+    case 'goals/bump':
+        require_once __DIR__ . '/app/controllers/GoalController.php';
+        $ctrl = new GoalController();
+        $ctrl->bumpProgress((int)($_GET['id'] ?? 0), (int)($_GET['d'] ?? 0));
+        break;
+
     // ── Habits ──────────────────────────────────
     case 'habits':
         require_once __DIR__ . '/app/controllers/HabitController.php';

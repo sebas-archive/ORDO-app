@@ -2139,6 +2139,128 @@ table input[type="checkbox"]:hover { border-color: var(--success); }
     color: var(--muted);
 }
 
+/* ── Goals ─────────────────────────────────────── */
+.goals-section {
+    margin-bottom: 1.75rem;
+    animation: fadeUp .35s var(--transition);
+}
+
+.goals-section-title {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    font-size: .82rem;
+    font-weight: 700;
+    color: var(--text);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    margin-bottom: .75rem;
+}
+
+.goals-count {
+    font-size: .72rem;
+    color: var(--muted);
+    background: var(--surface-2);
+    padding: .1rem .5rem;
+    border-radius: 999px;
+    margin-left: auto;
+    font-weight: 600;
+}
+
+.goals-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: .85rem;
+}
+
+.goal-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: .65rem;
+    transition: all var(--transition);
+}
+
+.goal-card:hover { box-shadow: var(--shadow); }
+.goal-card.is-done { opacity: .65; }
+
+.goal-head {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+}
+
+.goal-emoji {
+    width: 34px; height: 34px;
+    display: grid; place-items: center;
+    border-radius: 9px;
+    font-size: 1.05rem;
+    flex-shrink: 0;
+}
+
+.goal-info { flex: 1; min-width: 0; }
+
+.goal-info h4 {
+    font-size: .92rem;
+    font-weight: 650;
+    letter-spacing: -.01em;
+    margin-bottom: .1rem;
+}
+
+.goal-info small { color: var(--muted); font-size: .72rem; }
+
+.goal-desc {
+    font-size: .82rem;
+    color: var(--muted);
+    line-height: 1.45;
+}
+
+.goal-progress {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+}
+
+.goal-progress-label {
+    font-size: .85rem;
+    font-weight: 700;
+    color: var(--text);
+    min-width: 36px;
+    text-align: right;
+}
+
+.goal-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--border);
+    padding-top: .55rem;
+    margin-top: .15rem;
+}
+
+.goal-bump {
+    display: flex;
+    gap: .25rem;
+}
+
+.goal-bump .btn-icon {
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: .9rem;
+    text-decoration: none;
+}
+
+.goal-actions {
+    display: flex;
+    gap: .35rem;
+}
+
 /* ── Habits ────────────────────────────────────── */
 .habits-list {
     display: flex;
