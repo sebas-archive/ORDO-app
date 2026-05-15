@@ -317,6 +317,33 @@
         }, 3000);
     }
 
+    // ── Emoji Picker (notas) ─────────────────────
+    const emojiBtn    = document.getElementById('emojiBtn');
+    const emojiPicker = document.getElementById('emojiPicker');
+    const emojiInput  = document.getElementById('emojiInput');
+
+    if (emojiBtn && emojiPicker && emojiInput) {
+        emojiBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            emojiPicker.hidden = !emojiPicker.hidden;
+        });
+
+        emojiPicker.addEventListener('click', (e) => {
+            const cell = e.target.closest('.emoji-cell');
+            if (!cell) return;
+            const emoji = cell.dataset.emoji;
+            emojiBtn.textContent = emoji;
+            emojiInput.value     = emoji;
+            emojiPicker.hidden   = true;
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!emojiPicker.contains(e.target) && e.target !== emojiBtn) {
+                emojiPicker.hidden = true;
+            }
+        });
+    }
+
     // ── Editor Toolbar (Markdown) ────────────────
     document.querySelectorAll('.editor-toolbar').forEach(bar => {
         const targetId = bar.dataset.target;
