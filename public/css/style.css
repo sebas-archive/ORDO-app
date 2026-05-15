@@ -903,16 +903,65 @@ kbd {
 
 /* ── Dashboard ─────────────────────────────────── */
 .dashboard h2 {
-    font-size: 1.5rem;
-    font-weight: 700;
-    margin-bottom: .25rem;
+    font-size: 1.65rem;
+    font-weight: 800;
+    margin-bottom: .15rem;
     letter-spacing: -.02em;
 }
 
-.dashboard > p {
+.dashboard > p,
+.dashboard-greeting p {
     color: var(--muted);
     font-size: .88rem;
-    margin-bottom: 2rem;
+    margin-bottom: 0;
+    text-transform: capitalize;
+}
+
+.dashboard-greeting {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+}
+
+.dash-habit-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: .15rem;
+}
+
+.dash-habit-list li {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    padding: .4rem .35rem;
+    border-radius: var(--radius-sm);
+    transition: background var(--transition);
+}
+
+.dash-habit-list li:hover { background: var(--surface-2); }
+.dash-habit-list li.is-done { opacity: .6; }
+.dash-habit-list li.is-done .dash-habit-name { text-decoration: line-through; }
+
+.dash-habit-emoji { font-size: 1rem; }
+.dash-habit-name { flex: 1; font-size: .87rem; }
+.dash-habit-streak { font-size: .72rem; color: var(--muted); }
+
+.dash-finance {
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+}
+
+.dash-finance-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: .9rem;
+    padding: .3rem 0;
 }
 
 .stats {
