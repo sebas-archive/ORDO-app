@@ -8,14 +8,9 @@
     <?php endif; ?>
 
     <form method="POST" action="/register" class="auth-form">
-        <label for="name">Nombre</label>
-        <input type="text" name="name" id="name" required>
-
-        <label for="email">Email</label>
-        <input type="email" name="email" id="email" required>
-
-        <label for="password">Contraseña</label>
-        <input type="password" name="password" id="password" required minlength="6">
+        <input type="text" name="name" id="name" placeholder="Nombre completo" required>
+        <input type="email" name="email" id="email" placeholder="Correo electrónico" required>
+        <input type="password" name="password" id="password" placeholder="Contraseña (mín. 6 caracteres)" required minlength="6">
 
         <button type="submit">Registrarse</button>
     </form>

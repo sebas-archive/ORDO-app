@@ -2,6 +2,7 @@
 
 <section class="dashboard">
     <h2>Hola, <?= htmlspecialchars($_SESSION['user_name']) ?></h2>
+    <p>Tu espacio de trabajo</p>
 
     <div class="stats">
         <div class="stat-card pending">

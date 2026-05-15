@@ -8,11 +8,8 @@
     <?php endif; ?>
 
     <form method="POST" action="/login" class="auth-form">
-        <label for="email">Email</label>
-        <input type="email" name="email" id="email" required>
-
-        <label for="password">Contraseña</label>
-        <input type="password" name="password" id="password" required>
+        <input type="email" name="email" id="email" placeholder="Correo electrónico" required>
+        <input type="password" name="password" id="password" placeholder="Contraseña" required>
 
         <button type="submit">Ingresar</button>
     </form>
