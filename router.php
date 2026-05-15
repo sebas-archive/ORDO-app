@@ -230,6 +230,35 @@ switch ($request) {
         $ctrl->apiAck((int)($_GET['id'] ?? 0));
         break;
 
+    // ── Habits ──────────────────────────────────
+    case 'habits':
+        require_once __DIR__ . '/app/controllers/HabitController.php';
+        $ctrl = new HabitController();
+        $ctrl->index();
+        break;
+
+    case 'habits/create':
+        require_once __DIR__ . '/app/controllers/HabitController.php';
+        $ctrl = new HabitController();
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $ctrl->store($_POST);
+        } else {
+            $ctrl->create();
+        }
+        break;
+
+    case 'habits/toggle':
+        require_once __DIR__ . '/app/controllers/HabitController.php';
+        $ctrl = new HabitController();
+        $ctrl->toggle((int)($_GET['id'] ?? 0));
+        break;
+
+    case 'habits/delete':
+        require_once __DIR__ . '/app/controllers/HabitController.php';
+        $ctrl = new HabitController();
+        $ctrl->delete((int)($_GET['id'] ?? 0));
+        break;
+
     // ── Projects ────────────────────────────────
     case 'projects':
         require_once __DIR__ . '/app/controllers/ProjectController.php';
