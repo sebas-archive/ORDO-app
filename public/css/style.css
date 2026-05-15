@@ -985,6 +985,116 @@ table input[type="checkbox"]:hover { border-color: var(--success); }
     flex-shrink: 0;
 }
 
+/* ── Comments ──────────────────────────────────── */
+.comments-section {
+    margin-top: 2rem;
+    max-width: 600px;
+    animation: fadeUp .4s var(--transition);
+}
+
+.comments-section h3 {
+    font-size: .82rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    margin-bottom: .65rem;
+}
+
+.comment-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: .65rem;
+    margin-bottom: .85rem;
+}
+
+.comment-list li {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: .75rem .9rem;
+}
+
+.comment-head {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    margin-bottom: .35rem;
+    font-size: .8rem;
+}
+
+.comment-head strong { color: var(--text); }
+.comment-head small  { color: var(--muted); font-size: .72rem; margin-left: auto; margin-right: .35rem; }
+
+.comment-body {
+    font-size: .87rem;
+    color: var(--text-2);
+    line-height: 1.5;
+    padding-left: 2.05rem;
+}
+
+.comment-add {
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+}
+
+.comment-add textarea {
+    padding: .65rem .85rem;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: .87rem;
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    resize: vertical;
+    outline: none;
+}
+
+.comment-add textarea:focus { border-color: var(--text); }
+
+.comment-add button {
+    align-self: flex-end;
+}
+
+/* ── Activity Feed ─────────────────────────────── */
+.activity-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+}
+
+.activity-list li {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    padding: .55rem .5rem;
+    border-bottom: 1px solid var(--border);
+    font-size: .85rem;
+}
+
+.activity-list li:last-child { border-bottom: none; }
+
+.activity-icon {
+    font-size: .95rem;
+    width: 24px;
+    text-align: center;
+}
+
+.activity-text {
+    flex: 1;
+    color: var(--text-2);
+}
+
+.activity-text strong { color: var(--text); margin-right: .35rem; }
+.activity-text em     { color: var(--muted); font-style: normal; }
+
+.activity-list small {
+    color: var(--muted);
+    font-size: .72rem;
+}
+
 /* ── Templates Grid ────────────────────────────── */
 .page-subtitle {
     color: var(--muted);

@@ -60,7 +60,40 @@
     <div class="quick-actions">
         <a href="/tasks/create" class="btn">+ Nueva tarea</a>
         <a href="/notes/create" class="btn">+ Nueva nota</a>
+        <a href="/templates" class="btn-sm">Ver plantillas</a>
     </div>
+
+    <!-- Actividad reciente -->
+    <article class="card" style="margin-top: 1.75rem;">
+        <h3>Actividad reciente</h3>
+        <?php if (empty($activities)): ?>
+            <p class="empty">Sin actividad aún.</p>
+        <?php else: ?>
+            <ul class="activity-list">
+                <?php
+                $icons = [
+                    'created'        => '➕',
+                    'updated'        => '✏️',
+                    'deleted'        => '🗑️',
+                    'status_changed' => '🔁',
+                    'commented'      => '💬',
+                ];
+                foreach ($activities as $a): ?>
+                    <li>
+                        <span class="activity-icon"><?= $icons[$a['action']] ?? '•' ?></span>
+                        <span class="activity-text">
+                            <strong><?= ucfirst(str_replace('_',' ', $a['action'])) ?></strong>
+                            <em><?= htmlspecialchars($a['entity_type']) ?></em>
+                            <?php if ($a['detail']): ?>
+                                — <?= htmlspecialchars($a['detail']) ?>
+                            <?php endif; ?>
+                        </span>
+                        <small><?= date('d/m H:i', strtotime($a['created_at'])) ?></small>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        <?php endif; ?>
+    </article>
 </section>
 
 <?php $content = ob_get_clean(); ?>

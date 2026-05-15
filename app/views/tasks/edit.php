@@ -87,5 +87,41 @@
     </form>
 </section>
 
+<!-- Comentarios -->
+<section class="comments-section">
+    <h3>Comentarios</h3>
+
+    <?php if (empty($comments)): ?>
+        <p class="empty">Sin comentarios.</p>
+    <?php else: ?>
+        <ul class="comment-list">
+            <?php foreach ($comments as $c): ?>
+                <li>
+                    <div class="comment-head">
+                        <span class="avatar"><?= strtoupper(substr($c['user_name'] ?? '?', 0, 1)) ?></span>
+                        <strong><?= htmlspecialchars($c['user_name'] ?? 'Anónimo') ?></strong>
+                        <small><?= date('d/m/Y H:i', strtotime($c['created_at'])) ?></small>
+                        <?php if ($c['user_id'] == $_SESSION['user_id']): ?>
+                            <a href="/tasks/comment/delete?id=<?= $c['id'] ?>&task_id=<?= $task['id'] ?>"
+                               class="btn-icon"
+                               title="Eliminar"
+                               onclick="return confirm('¿Eliminar comentario?')">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                            </a>
+                        <?php endif; ?>
+                    </div>
+                    <p class="comment-body"><?= nl2br(htmlspecialchars($c['body'])) ?></p>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+
+    <form method="POST" action="/tasks/comment" class="comment-add">
+        <input type="hidden" name="task_id" value="<?= $task['id'] ?>">
+        <textarea name="body" placeholder="Escribe un comentario..." rows="2" required></textarea>
+        <button type="submit" class="btn-sm">Comentar</button>
+    </form>
+</section>
+
 <?php $content = ob_get_clean(); ?>
 <?php require_once __DIR__ . '/../layout.php'; ?>
