@@ -1273,6 +1273,14 @@ kbd {
     padding: .2rem 0;
 }
 
+.wf-cop {
+    font-size: .62rem;
+    font-weight: 600;
+    color: var(--muted);
+    opacity: .7;
+    margin-left: .15rem;
+}
+
 .wf-balance {
     border-top: 1px solid var(--border);
     padding-top: .5rem;
@@ -3013,6 +3021,16 @@ table input[type="checkbox"]:hover { border-color: var(--success); }
     font-size: 1.6rem;
     font-weight: 800;
     letter-spacing: -.02em;
+    display: flex;
+    align-items: baseline;
+    gap: .35rem;
+}
+
+.finance-card-amount small {
+    font-size: .72rem;
+    font-weight: 600;
+    color: var(--muted);
+    opacity: .7;
 }
 
 .finance-card.income   .finance-card-amount { color: var(--success); }

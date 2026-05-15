@@ -24,15 +24,15 @@ $monthLabels = ['01'=>'Ene','02'=>'Feb','03'=>'Mar','04'=>'Abr','05'=>'May','06'
 <div class="finance-summary">
     <div class="finance-card income">
         <span class="finance-card-label">Ingresos</span>
-        <span class="finance-card-amount">$<?= $fmt($summary['income']) ?></span>
+        <span class="finance-card-amount">$<?= $fmt($summary['income']) ?> <small>COP</small></span>
     </div>
     <div class="finance-card expense">
         <span class="finance-card-label">Gastos</span>
-        <span class="finance-card-amount">$<?= $fmt($summary['expense']) ?></span>
+        <span class="finance-card-amount">$<?= $fmt($summary['expense']) ?> <small>COP</small></span>
     </div>
     <div class="finance-card balance <?= $summary['balance']>=0?'positive':'negative' ?>">
         <span class="finance-card-label">Balance</span>
-        <span class="finance-card-amount"><?= $summary['balance']>=0?'+':'-' ?>$<?= $fmt(abs($summary['balance'])) ?></span>
+        <span class="finance-card-amount"><?= $summary['balance']>=0?'+':'-' ?>$<?= $fmt(abs($summary['balance'])) ?> <small>COP</small></span>
     </div>
 </div>
 
