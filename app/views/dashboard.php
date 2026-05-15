@@ -25,15 +25,15 @@
 
     <div class="dashboard-grid">
         <article class="card">
-            <h3>Recordatorios próximos</h3>
+            <h3>Próximos recordatorios</h3>
             <?php if (empty($reminders)): ?>
-                <p class="empty">No hay recordatorios.</p>
+                <p class="empty">No hay recordatorios. <a href="/reminders/create">Crea uno</a>.</p>
             <?php else: ?>
                 <ul class="reminder-list">
                     <?php foreach ($reminders as $r): ?>
                         <li>
-                            <strong><?= htmlspecialchars($r['title']) ?></strong>
-                            <span><?= date('d/m/Y H:i', strtotime($r['reminder_at'])) ?></span>
+                            <a href="/reminders/edit?id=<?= $r['id'] ?>"><strong><?= htmlspecialchars($r['title']) ?></strong></a>
+                            <span>🔔 <?= date('d/m H:i', strtotime($r['remind_at'])) ?></span>
                         </li>
                     <?php endforeach; ?>
                 </ul>
