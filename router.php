@@ -362,6 +362,32 @@ switch ($request) {
         $ctrl->delete((int)($_GET['id'] ?? 0));
         break;
 
+    // ── Widgets (Dashboard) ─────────────────────
+    case 'widgets/reorder':
+        require_once __DIR__ . '/app/controllers/WidgetController.php';
+        (new WidgetController())->reorder();
+        break;
+    case 'widgets/resize':
+        require_once __DIR__ . '/app/controllers/WidgetController.php';
+        (new WidgetController())->resize();
+        break;
+    case 'widgets/remove':
+        require_once __DIR__ . '/app/controllers/WidgetController.php';
+        (new WidgetController())->remove();
+        break;
+    case 'widgets/add':
+        require_once __DIR__ . '/app/controllers/WidgetController.php';
+        (new WidgetController())->add();
+        break;
+    case 'widgets/config':
+        require_once __DIR__ . '/app/controllers/WidgetController.php';
+        (new WidgetController())->setConfig();
+        break;
+    case 'widgets/available':
+        require_once __DIR__ . '/app/controllers/WidgetController.php';
+        (new WidgetController())->available();
+        break;
+
     // ── Search (AJAX, devuelve JSON) ────────────
     case 'search':
         require_once __DIR__ . '/app/controllers/SearchController.php';
