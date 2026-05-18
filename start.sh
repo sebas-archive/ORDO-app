@@ -22,10 +22,11 @@ echo ""
 # ── 1. Requisitos ─────────────────────────────────
 [[ -x "$(command -v php)" ]] || fail "PHP no instalado.\n  sudo apt install php php-mysql php-mbstring php-gd"
 
-# Extensiones PHP necesarias
-for ext in pdo_mysql mbstring gd; do
+# Extensiones PHP necesarias (solo advierte, no bloquea)
+for ext in pdo_mysql mbstring; do
     php -m | grep -qi "$ext" || warn "Falta extensión PHP: $ext"
 done
+php -m | grep -qi "gd" || warn "Falta extensión PHP: gd (solo para avatar, puedes ignorarlo)"
 
 # ── 2. MySQL / MariaDB ────────────────────────────
 MYSQL=$(command -v mariadb 2>/dev/null || command -v mysql 2>/dev/null || echo "")
@@ -47,31 +48,31 @@ ensure_mysql_running() {
         } catch (Exception \$e) { echo 'DOWN'; }
     " 2>/dev/null | grep -q OK && return 0
 
-    # No corre → preguntar
+    # No corre → preguntar e intentar iniciar
     echo ""
     warn "MariaDB/MySQL no está corriendo."
-    read -p "¿Iniciarlo ahora? (se necesita sudo) [s/N] " -n 1 yn
+    read -p "¿Iniciarlo con sudo? [s/N] " -n 1 yn
     echo ""
     [[ ! "$yn" =~ ^[Ss]$ ]] && fail "Inicia MySQL manualmente y ejecuta este script de nuevo."
 
-    # Pedir sudo password (se cachea para el resto del script)
-    info "Pidiendo sudo para iniciar MariaDB…"
-    sudo -v || fail "sudo requerido para iniciar MySQL."
-    sudo systemctl start mariadb 2>/dev/null || sudo systemctl start mysql 2>/dev/null || \
-    sudo service mariadb start 2>/dev/null || sudo service mysql start 2>/dev/null || \
-    fail "No se pudo iniciar MySQL con systemctl/service."
-
-    # Esperar a que levante
-    for i in {1..10}; do
-        php -r "
-            try {
-                new PDO('mysql:host=127.0.0.1;port=3306', 'root', '', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-                echo 'OK';
-            } catch (Exception \$e) {}
-        " 2>/dev/null | grep -q OK && { ok "MariaDB iniciado"; return 0; }
-        sleep 1
-    done
-    fail "MySQL no levantó después de 10 segundos."
+    # Intentar con sudo directamente (él mismo pide la clave)
+    info "sudo systemctl start mariadb …"
+    if sudo systemctl start mariadb 2>/dev/null || sudo systemctl start mysql 2>/dev/null || \
+       sudo service mariadb start 2>/dev/null || sudo service mysql start 2>/dev/null; then
+        # Esperar a que levante
+        for i in {1..10}; do
+            php -r "
+                try {
+                    new PDO('mysql:host=127.0.0.1;port=3306', 'root', '', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+                    echo 'OK';
+                } catch (Exception \$e) {}
+            " 2>/dev/null | grep -q OK && { ok "MariaDB iniciado"; return 0; }
+            sleep 1
+        done
+        fail "MySQL no levantó después de 10 segundos."
+    else
+        fail "No se pudo iniciar MySQL con sudo.\n\n  Intenta manualmente:\n    sudo systemctl start mariadb\n  Y luego ejecuta:\n    bash start.sh --quick"
+    fi
 }
 
 ensure_mysql_running
