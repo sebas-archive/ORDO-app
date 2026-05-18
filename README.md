@@ -11,7 +11,9 @@ Aplicación web full-stack tipo Notion / Linear / Life OS que reúne tareas, pro
 
 ---
 
-## ⚡ Quick Start (3 comandos)
+## ⚡ Quick Start
+
+### Local (recomendado)
 
 ```bash
 git clone https://github.com/softcoder-sebas/ORDO-app.git
@@ -19,11 +21,19 @@ cd ORDO-app
 bash start.sh
 ```
 
-Eso crea la base de datos, corre las migraciones, te pregunta si quieres cargar el usuario demo y levanta el servidor en `http://localhost:8000`.
+Ese solo comando:
+1. ✅ Verifica que PHP y MySQL estén instalados
+2. ✅ Intenta iniciar MariaDB/MySQL si está caído
+3. ✅ Crea la base de datos y el usuario
+4. ✅ Corre schema + todas las migraciones
+5. ✅ Pregunta si cargar usuario demo
+6. ✅ Levanta el servidor en `http://localhost:8000`
 
 **Demo:** `demo@ordo.app` / `demo1234`
 
-> **Web hosting (InfinityFree, etc.):** sube los archivos vía FTP y visita `http://tusitio.com/setup.php` — un asistente web te guía paso a paso.
+### Web hosting (InfinityFree, etc.)
+
+Sube los archivos por FTP y visita `http://tusitio.com/setup.php` — un asistente web te guía paso a paso.
 
 ---
 

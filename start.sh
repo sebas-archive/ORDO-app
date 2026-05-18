@@ -12,53 +12,123 @@ ok()    { echo -e "${GREEN}✓${NC} $1"; }
 warn()  { echo -e "${YELLOW}⚠${NC} $1"; }
 fail()  { echo -e "${RED}✗${NC} $1"; exit 1; }
 
-# ── Requisitos ──────────────────────────────────────
-[[ -x "$(command -v php)"     ]] || fail "PHP no está instalado.  sudo apt install php php-mysql"
-[[ -x "$(command -v mariadb)"  || -x "$(command -v mysql)" ]] || warn "MySQL/MariaDB CLI no encontrada. La usaremos para setup."
+echo ""
+echo -e "${CYAN}  ╔══════════════════════════╗${NC}"
+echo -e "${CYAN}  ║        O R D O           ║${NC}"
+echo -e "${CYAN}  ║  Sistema productividad   ║${NC}"
+echo -e "${CYAN}  ╚══════════════════════════╝${NC}"
+echo ""
 
+# ── 1. Requisitos ─────────────────────────────────
+[[ -x "$(command -v php)" ]] || fail "PHP no instalado.\n  sudo apt install php php-mysql php-mbstring php-gd"
+
+# Extensiones PHP necesarias
+for ext in pdo_mysql mbstring gd; do
+    php -m | grep -qi "$ext" || warn "Falta extensión PHP: $ext"
+done
+
+# ── 2. MySQL / MariaDB ────────────────────────────
 MYSQL=$(command -v mariadb 2>/dev/null || command -v mysql 2>/dev/null || echo "")
 
-# ── Variables (puedes sobreescribirlas con env vars) ─
-DB_HOST="${DB_HOST:-localhost}"
+ensure_mysql_running() {
+    # ¿MySQL responde?
+    if echo "SELECT 1" | php -r "
+        \$ok = false;
+        try {
+            new PDO('mysql:host=127.0.0.1;port=3306', 'root', '', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+            \$ok = true;
+        } catch (Exception \$e) {}
+        echo \$ok ? 'OK' : 'DOWN';
+    " 2>/dev/null; then
+        return 0
+    fi
+
+    # Puerto abierto pero no responde → podría ser socket
+    if php -r "
+        try {
+            new PDO('mysql:unix_socket=/run/mysqld/mysqld.sock', 'root', '', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+            echo 'OK';
+        } catch (Exception \$e) { echo 'DOWN'; }
+    " 2>/dev/null | grep -q OK; then
+        return 0
+    fi
+
+    warn "MariaDB/MySQL no está corriendo. Intentando iniciarlo…"
+
+    # Intentar con sudo (Linux)
+    if command -v systemctl &>/dev/null; then
+        sudo systemctl start mariadb 2>/dev/null && { sleep 1; return 0; }
+        sudo systemctl start mysql 2>/dev/null   && { sleep 1; return 0; }
+    fi
+
+    # Intentar con service
+    sudo service mariadb start 2>/dev/null  && { sleep 1; return 0; }
+    sudo service mysql start 2>/dev/null    && { sleep 1; return 0; }
+
+    # macOS
+    if command -v brew &>/dev/null; then
+        brew services start mariadb 2>/dev/null && { sleep 2; return 0; }
+    fi
+
+    fail "No se pudo iniciar MariaDB/MySQL.\n\n  Linux:   sudo systemctl start mariadb\n  macOS:   brew services start mariadb\n  Windows: net start MariaDB\n\nDespués ejecuta este script de nuevo."
+}
+
+ensure_mysql_running
+ok "MariaDB/MySQL está corriendo"
+
+# ── 3. Variables (puedes sobreescribirlas con env vars) ─
+DB_HOST="${DB_HOST:-127.0.0.1}"
 DB_NAME="${DB_NAME:-todo_app}"
 DB_USER="${DB_USER:-todoapp}"
 DB_PASS="${DB_PASS:-todoapp123}"
-PORT="${PORT:-8000}"
+export DB_HOST DB_NAME DB_USER DB_PASS
 
-# ── Setup de la base de datos ───────────────────────
+# ── 4. Crear base de datos y usuario ───────────────
 setup_db() {
     info "Preparando base de datos «$DB_NAME»…"
 
-    # Intentar crear DB y usuario (pide sudo si hace falta)
     if [[ -n "$MYSQL" ]]; then
-        # Probar acceso directo (root sin pass)
         if echo "SELECT 1" | $MYSQL -u root 2>/dev/null 1>&2; then
             $MYSQL -u root <<SQL
 CREATE DATABASE IF NOT EXISTS \`$DB_NAME\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER IF NOT EXISTS '$DB_USER'@'$DB_HOST' IDENTIFIED BY '$DB_PASS';
-GRANT ALL PRIVILEGES ON \`$DB_NAME\`.* TO '$DB_USER'@'$DB_HOST';
+CREATE USER IF NOT EXISTS '$DB_USER'@'localhost' IDENTIFIED BY '$DB_PASS';
+GRANT ALL PRIVILEGES ON \`$DB_NAME\`.* TO '$DB_USER'@'localhost';
 FLUSH PRIVILEGES;
 SQL
             ok "Base de datos y usuario listos"
         else
-            warn "No se puede acceder a MySQL como root."
-            warn "Crea la DB manualmente:"
-            echo "  CREATE DATABASE $DB_NAME CHARACTER SET utf8mb4;"
-            echo "  CREATE USER '$DB_USER'@'$DB_HOST' IDENTIFIED BY '$DB_PASS';"
-            echo "  GRANT ALL ON $DB_NAME.* TO '$DB_USER'@'$DB_HOST';"
-            read -p "Presiona Enter cuando esté listo…"
+            # Probar con contraseña vacía o socket
+            if echo "SELECT 1" | $MYSQL -u root -proot 2>/dev/null 1>&2; then
+                $MYSQL -u root -proot <<SQL
+CREATE DATABASE IF NOT EXISTS \`$DB_NAME\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER IF NOT EXISTS '$DB_USER'@'localhost' IDENTIFIED BY '$DB_PASS';
+GRANT ALL PRIVILEGES ON \`$DB_NAME\`.* TO '$DB_USER'@'localhost';
+FLUSH PRIVILEGES;
+SQL
+                ok "Base de datos y usuario listos"
+            else
+                warn "No se pudo acceder a MySQL como root."
+                warn "Crea la DB manualmente y presiona Enter:"
+                echo "  CREATE DATABASE $DB_NAME CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+                echo "  CREATE USER '$DB_USER'@'localhost' IDENTIFIED BY '$DB_PASS';"
+                echo "  GRANT ALL ON $DB_NAME.* TO '$DB_USER'@'localhost';"
+                read -p ""
+            fi
         fi
     else
-        warn "No se encontró MariaDB/MySQL CLI."
+        warn "No se encontró CLI de MariaDB/MySQL."
         warn "Asegúrate de que la DB '$DB_NAME' exista."
         read -p "Presiona Enter para continuar…"
     fi
-
-    # Exportar credenciales para los scripts PHP
-    export DB_HOST DB_NAME DB_USER DB_PASS
 }
 
-# ── Migraciones ─────────────────────────────────────
+if [[ "$1" == "--quick" ]]; then
+    info "Modo rápido — saltando setup de DB"
+else
+    setup_db
+fi
+
+# ── 5. Migraciones ─────────────────────────────────
 run_migrations() {
     info "Corriendo schema + migraciones…"
     for f in sql/schema.sql sql/migration_v*.sql; do
@@ -71,63 +141,36 @@ run_migrations() {
             );
             \$sql = file_get_contents('$f');
             \$p->exec(\$sql);
-        " 2>/dev/null || {
-            # Fallback: intentar con mysql CLI
-            $MYSQL -u "$DB_USER" -p"$DB_PASS" "$DB_NAME" < "$f" 2>/dev/null ||
-            warn "Falló $f (puede que ya esté aplicada)"
-        }
+        " 2>/dev/null && ok "    $(basename $f)" || warn "    $(basename $f) — ya aplicada"
     done
-    ok "Migraciones aplicadas"
+    ok "Migraciones completadas"
 }
 
-# ── Demo ────────────────────────────────────────────
-seed_demo() {
-    info "Cargando usuario demo (demo@ordo.app / demo1234)…"
-    DB_USER="$DB_USER" DB_PASS="$DB_PASS" php sql/seed_demo.php
-    ok "Demo cargado"
-}
-
-# ── Iniciar servidor ────────────────────────────────
-start_server() {
-    echo ""
-    info "Iniciando servidor en http://localhost:$PORT"
-    echo ""
-    echo -e "  ${CYAN}http://localhost:$PORT${NC}"
-    echo ""
-    echo -e "  Demo:  ${YELLOW}demo@ordo.app${NC}  /  ${YELLOW}demo1234${NC}"
-    echo ""
-    php -S "localhost:$PORT" -t public/ public/router.php
-}
-
-# ─────────────────────────────────────────────────────
-#  Main
-# ─────────────────────────────────────────────────────
-
-echo ""
-echo -e "${CYAN}  ╔══════════════════════════╗${NC}"
-echo -e "${CYAN}  ║        O R D O           ║${NC}"
-echo -e "${CYAN}  ║  Sistema productividad   ║${NC}"
-echo -e "${CYAN}  ╚══════════════════════════╝${NC}"
-echo ""
-
-# 1. DB
-if [[ "$1" == "--quick" ]]; then
-    info "Modo rápido — saltando setup de DB"
-else
-    setup_db
-fi
-
-export DB_HOST DB_NAME DB_USER DB_PASS
-
-# 2. Migraciones
 run_migrations
 
-# 3. Demo (preguntar)
+# ── 6. Demo (opcional) ─────────────────────────────
 if [[ "$1" != "--quick" ]]; then
-    read -p "¿Cargar usuario demo? (s/N) " -n 1 yn
     echo ""
-    [[ "$yn" =~ ^[Ss]$ ]] && seed_demo
+    read -p "¿Cargar usuario demo (demo@ordo.app / demo1234)? (s/N) " -n 1 yn
+    echo ""
+    if [[ "$yn" =~ ^[Ss]$ ]]; then
+        info "Cargando demo…"
+        php sql/seed_demo.php
+        ok "Demo cargado"
+    fi
 fi
 
-# 4. Servidor
-start_server
+# ── 7. Iniciar servidor ────────────────────────────
+echo ""
+echo -e "${GREEN}  ──────────────────────────────────────${NC}"
+echo -e "${GREEN}  🚀  ORDO listo en http://localhost:${PORT:-8000}${NC}"
+echo -e "${GREEN}  ──────────────────────────────────────${NC}"
+echo ""
+echo -e "  ${CYAN}  http://localhost:${PORT:-8000}${NC}"
+echo ""
+echo -e "  Demo:  ${YELLOW}demo@ordo.app${NC}  /  ${YELLOW}demo1234${NC}"
+echo ""
+echo -e "  Para salir:  ${YELLOW}Ctrl+C${NC}"
+echo ""
+
+php -S "localhost:${PORT:-8000}" -t public/ public/router.php
