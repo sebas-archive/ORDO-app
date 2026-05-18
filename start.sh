@@ -31,50 +31,50 @@ done
 MYSQL=$(command -v mariadb 2>/dev/null || command -v mysql 2>/dev/null || echo "")
 
 ensure_mysql_running() {
-    # ¿MySQL responde?
-    if echo "SELECT 1" | php -r "
-        \$ok = false;
+    # ¿MySQL ya responde por TCP?
+    php -r "
         try {
             new PDO('mysql:host=127.0.0.1;port=3306', 'root', '', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-            \$ok = true;
-        } catch (Exception \$e) {}
-        echo \$ok ? 'OK' : 'DOWN';
-    " 2>/dev/null; then
-        return 0
-    fi
+            echo 'OK';
+        } catch (Exception \$e) { echo 'DOWN'; }
+    " 2>/dev/null | grep -q OK && return 0
 
-    # Puerto abierto pero no responde → podría ser socket
-    if php -r "
+    # ¿Por socket?
+    php -r "
         try {
             new PDO('mysql:unix_socket=/run/mysqld/mysqld.sock', 'root', '', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
             echo 'OK';
         } catch (Exception \$e) { echo 'DOWN'; }
-    " 2>/dev/null | grep -q OK; then
-        return 0
-    fi
+    " 2>/dev/null | grep -q OK && return 0
 
-    warn "MariaDB/MySQL no está corriendo. Intentando iniciarlo…"
+    # No corre → preguntar
+    echo ""
+    warn "MariaDB/MySQL no está corriendo."
+    read -p "¿Iniciarlo ahora? (se necesita sudo) [s/N] " -n 1 yn
+    echo ""
+    [[ ! "$yn" =~ ^[Ss]$ ]] && fail "Inicia MySQL manualmente y ejecuta este script de nuevo."
 
-    # Intentar con sudo (Linux)
-    if command -v systemctl &>/dev/null; then
-        sudo systemctl start mariadb 2>/dev/null && { sleep 1; return 0; }
-        sudo systemctl start mysql 2>/dev/null   && { sleep 1; return 0; }
-    fi
+    # Pedir sudo password (se cachea para el resto del script)
+    info "Pidiendo sudo para iniciar MariaDB…"
+    sudo -v || fail "sudo requerido para iniciar MySQL."
+    sudo systemctl start mariadb 2>/dev/null || sudo systemctl start mysql 2>/dev/null || \
+    sudo service mariadb start 2>/dev/null || sudo service mysql start 2>/dev/null || \
+    fail "No se pudo iniciar MySQL con systemctl/service."
 
-    # Intentar con service
-    sudo service mariadb start 2>/dev/null  && { sleep 1; return 0; }
-    sudo service mysql start 2>/dev/null    && { sleep 1; return 0; }
-
-    # macOS
-    if command -v brew &>/dev/null; then
-        brew services start mariadb 2>/dev/null && { sleep 2; return 0; }
-    fi
-
-    fail "No se pudo iniciar MariaDB/MySQL.\n\n  Linux:   sudo systemctl start mariadb\n  macOS:   brew services start mariadb\n  Windows: net start MariaDB\n\nDespués ejecuta este script de nuevo."
+    # Esperar a que levante
+    for i in {1..10}; do
+        php -r "
+            try {
+                new PDO('mysql:host=127.0.0.1;port=3306', 'root', '', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+                echo 'OK';
+            } catch (Exception \$e) {}
+        " 2>/dev/null | grep -q OK && { ok "MariaDB iniciado"; return 0; }
+        sleep 1
+    done
+    fail "MySQL no levantó después de 10 segundos."
 }
 
 ensure_mysql_running
-ok "MariaDB/MySQL está corriendo"
 
 # ── 3. Variables (puedes sobreescribirlas con env vars) ─
 DB_HOST="${DB_HOST:-127.0.0.1}"
@@ -87,38 +87,36 @@ export DB_HOST DB_NAME DB_USER DB_PASS
 setup_db() {
     info "Preparando base de datos «$DB_NAME»…"
 
-    if [[ -n "$MYSQL" ]]; then
-        if echo "SELECT 1" | $MYSQL -u root 2>/dev/null 1>&2; then
-            $MYSQL -u root <<SQL
-CREATE DATABASE IF NOT EXISTS \`$DB_NAME\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER IF NOT EXISTS '$DB_USER'@'localhost' IDENTIFIED BY '$DB_PASS';
-GRANT ALL PRIVILEGES ON \`$DB_NAME\`.* TO '$DB_USER'@'localhost';
-FLUSH PRIVILEGES;
-SQL
-            ok "Base de datos y usuario listos"
-        else
-            # Probar con contraseña vacía o socket
-            if echo "SELECT 1" | $MYSQL -u root -proot 2>/dev/null 1>&2; then
-                $MYSQL -u root -proot <<SQL
-CREATE DATABASE IF NOT EXISTS \`$DB_NAME\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER IF NOT EXISTS '$DB_USER'@'localhost' IDENTIFIED BY '$DB_PASS';
-GRANT ALL PRIVILEGES ON \`$DB_NAME\`.* TO '$DB_USER'@'localhost';
-FLUSH PRIVILEGES;
-SQL
-                ok "Base de datos y usuario listos"
-            else
-                warn "No se pudo acceder a MySQL como root."
-                warn "Crea la DB manualmente y presiona Enter:"
-                echo "  CREATE DATABASE $DB_NAME CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-                echo "  CREATE USER '$DB_USER'@'localhost' IDENTIFIED BY '$DB_PASS';"
-                echo "  GRANT ALL ON $DB_NAME.* TO '$DB_USER'@'localhost';"
-                read -p ""
-            fi
+    # Función para ejecutar SQL como root
+    mysql_root() {
+        if [[ -n "$MYSQL" ]]; then
+            # Intentar sin contraseña
+            echo "$@" | $MYSQL -u root 2>/dev/null && return 0
+            # Con contraseña vacía via sudo (para unix_socket auth)
+            echo "$@" | sudo -u root $MYSQL -u root 2>/dev/null && return 0
+            # Directo con sudo
+            echo "$@" | sudo $MYSQL -u root 2>/dev/null && return 0
         fi
+        return 1
+    }
+
+    SQL="CREATE DATABASE IF NOT EXISTS \`$DB_NAME\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER IF NOT EXISTS '$DB_USER'@'localhost' IDENTIFIED BY '$DB_PASS';
+GRANT ALL PRIVILEGES ON \`$DB_NAME\`.* TO '$DB_USER'@'localhost';
+FLUSH PRIVILEGES;"
+
+    if mysql_root "$SQL"; then
+        ok "Base de datos y usuario listos"
     else
-        warn "No se encontró CLI de MariaDB/MySQL."
-        warn "Asegúrate de que la DB '$DB_NAME' exista."
-        read -p "Presiona Enter para continuar…"
+        warn "No se pudo crear la base de datos automáticamente."
+        echo ""
+        echo "Ejecuta esto en MySQL como root:"
+        echo ""
+        echo "  CREATE DATABASE $DB_NAME CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+        echo "  CREATE USER '$DB_USER'@'localhost' IDENTIFIED BY '$DB_PASS';"
+        echo "  GRANT ALL ON $DB_NAME.* TO '$DB_USER'@'localhost';"
+        echo ""
+        read -p "Presiona Enter cuando esté listo…"
     fi
 }
 
