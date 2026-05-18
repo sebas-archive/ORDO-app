@@ -28,17 +28,23 @@ php -m | grep -qi "mbstring"  || warn "Falta extensión PHP: mbstring"
 info "Verificando MariaDB/MySQL…"
 
 mysql_ok() {
+    # 1. ¿El proceso está vivo?
+    pgrep -x mariadbd &>/dev/null || pgrep -x mysqld &>/dev/null || return 1
+
+    # 2. ¿Hay algún socket de MySQL?
+    local sock=$(find /run /var/run /tmp -name "mysql*.sock" -o -name "mariadb*.sock" 2>/dev/null | head -1)
+    [[ -z "$sock" ]] && return 1
+
+    # 3. ¿Responde PDO por ese socket o por TCP?
     php -r "
-        try {
-            new PDO('mysql:host=127.0.0.1;port=3306', 'root', '', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-            echo 'OK';
-        } catch (Exception \$e) { echo 'DOWN'; }
-    " 2>/dev/null | grep -q OK || \
-    php -r "
-        try {
-            new PDO('mysql:unix_socket=/run/mysqld/mysqld.sock', 'root', '', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-            echo 'OK';
-        } catch (Exception \$e) { echo 'DOWN'; }
+        \$ok = false;
+        foreach (['mysql:host=127.0.0.1;port=3306', 'mysql:unix_socket=$sock'] as \$dsn) {
+            try {
+                new PDO(\$dsn, 'root', '', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+                \$ok = true;
+            } catch (Exception \$e) {}
+        }
+        echo \$ok ? 'OK' : 'DOWN';
     " 2>/dev/null | grep -q OK
 }
 
@@ -69,12 +75,17 @@ else
             sleep 2
         fi
 
-        # Esperar hasta 10s a que MySQL acepte conexiones
-        for i in {1..10}; do
-            mysql_ok && { ok "MySQL acepta conexiones"; break; }
+        # Esperar hasta que MySQL acepte conexiones (hasta 30s)
+        echo -n "  Esperando conexión…"
+        for i in {1..30}; do
+            if mysql_ok; then
+                echo "" && ok "MySQL acepta conexiones"
+                break
+            fi
+            echo -n "."
             sleep 1
         done
-        mysql_ok || fail "MySQL no levantó después de 10s.\n  Hacelo manual: sudo systemctl start mariadb"
+        mysql_ok || fail "MySQL no levantó en 30s.\n  Revisá el log: sudo journalctl -u mariadb -n 20"
     else
         fail "Inicia MySQL manual, luego ejecuta: bash start.sh --quick"
     fi
