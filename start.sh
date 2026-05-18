@@ -51,28 +51,48 @@ ensure_mysql_running() {
     # No corre → preguntar e intentar iniciar
     echo ""
     warn "MariaDB/MySQL no está corriendo."
-    read -p "¿Iniciarlo con sudo? [s/N] " -n 1 yn
     echo ""
-    [[ ! "$yn" =~ ^[Ss]$ ]] && fail "Inicia MySQL manualmente y ejecuta este script de nuevo."
+    read -p "  ¿Iniciarlo con sudo? [s/N] " -n 1 yn
+    echo ""
+    [[ ! "$yn" =~ ^[Ss]$ ]] && fail "Inicia MySQL manualmente y ejecuta:\n    bash start.sh --quick"
 
-    # Intentar con sudo directamente (él mismo pide la clave)
-    info "sudo systemctl start mariadb …"
-    if sudo systemctl start mariadb 2>/dev/null || sudo systemctl start mysql 2>/dev/null || \
-       sudo service mariadb start 2>/dev/null || sudo service mysql start 2>/dev/null; then
-        # Esperar a que levante
-        for i in {1..10}; do
-            php -r "
-                try {
-                    new PDO('mysql:host=127.0.0.1;port=3306', 'root', '', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-                    echo 'OK';
-                } catch (Exception \$e) {}
-            " 2>/dev/null | grep -q OK && { ok "MariaDB iniciado"; return 0; }
-            sleep 1
-        done
-        fail "MySQL no levantó después de 10 segundos."
+    # sudo pide la clave naturalmente (sin stderr redirect)
+    info "Ejecutando: sudo systemctl start mariadb"
+    echo ""
+
+    if sudo systemctl start mariadb; then
+        ok "Servicio iniciado"
+    elif sudo systemctl start mysql; then
+        ok "Servicio iniciado"
     else
-        fail "No se pudo iniciar MySQL con sudo.\n\n  Intenta manualmente:\n    sudo systemctl start mariadb\n  Y luego ejecuta:\n    bash start.sh --quick"
+        # Fallback: intentar con mysqld (Arch a veces no usa systemd)
+        sudo mariadbd --skip-grant-tables &
+        sleep 2
     fi
+
+    # Esperar a que levante
+    for i in {1..10}; do
+        php -r "
+            try {
+                new PDO('mysql:host=127.0.0.1;port=3306', 'root', '', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+                echo 'OK';
+            } catch (Exception \$e) {}
+        " 2>/dev/null | grep -q OK && { ok "MariaDB/MySQL aceptando conexiones"; return 0; }
+        sleep 1
+    done
+    fail "MySQL no levantó. Házlo manual:\n    sudo systemctl start mariadb\n  Luego: bash start.sh --quick"
+
+    # Esperar a que levante
+    for i in {1..10}; do
+        php -r "
+            try {
+                new PDO('mysql:host=127.0.0.1;port=3306', 'root', '', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+                echo 'OK';
+            } catch (Exception \$e) {}
+        " 2>/dev/null | grep -q OK && { ok "MariaDB iniciado"; return 0; }
+        sleep 1
+    done
+    fail "MySQL no levantó. Intenta manualmente:\n    sudo systemctl start mariadb\n  Y luego:\n    bash start.sh --quick"
 }
 
 ensure_mysql_running
