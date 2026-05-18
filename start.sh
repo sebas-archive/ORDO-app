@@ -33,6 +33,12 @@ mysql_ok() {
             new PDO('mysql:host=127.0.0.1;port=3306', 'root', '', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
             echo 'OK';
         } catch (Exception \$e) { echo 'DOWN'; }
+    " 2>/dev/null | grep -q OK || \
+    php -r "
+        try {
+            new PDO('mysql:unix_socket=/run/mysqld/mysqld.sock', 'root', '', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+            echo 'OK';
+        } catch (Exception \$e) { echo 'DOWN'; }
     " 2>/dev/null | grep -q OK
 }
 
