@@ -11,6 +11,22 @@ Aplicación web full-stack tipo Notion / Linear / Life OS que reúne tareas, pro
 
 ---
 
+## ⚡ Quick Start (3 comandos)
+
+```bash
+git clone https://github.com/softcoder-sebas/ORDO-app.git
+cd ORDO-app
+bash start.sh
+```
+
+Eso crea la base de datos, corre las migraciones, te pregunta si quieres cargar el usuario demo y levanta el servidor en `http://localhost:8000`.
+
+**Demo:** `demo@ordo.app` / `demo1234`
+
+> **Web hosting (InfinityFree, etc.):** sube los archivos vía FTP y visita `http://tusitio.com/setup.php` — un asistente web te guía paso a paso.
+
+---
+
 ## Índice
 
 1. [Descripción general](#descripción-general)
