@@ -7,13 +7,13 @@ Aplicación web full-stack tipo Notion / Linear / Life OS que reúne tareas, pro
 ![PHP](https://img.shields.io/badge/PHP-8.4+-777BB4?style=flat&logo=php&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-MariaDB-4479A1?style=flat&logo=mysql&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-green)
-![Status](https://img.shields.io/badge/status-active-success)
+![Commits](https://img.shields.io/badge/commits-90+-blue)
 
 ---
 
 ## ⚡ Quick Start
 
-### Local (recomendado)
+### 💻 Local
 
 ```bash
 git clone https://github.com/softcoder-sebas/ORDO-app.git
@@ -21,19 +21,20 @@ cd ORDO-app
 bash start.sh
 ```
 
-Ese solo comando:
-1. ✅ Verifica que PHP y MySQL estén instalados
-2. ✅ Intenta iniciar MariaDB/MySQL si está caído
-3. ✅ Crea la base de datos y el usuario
-4. ✅ Corre schema + todas las migraciones
-5. ✅ Pregunta si cargar usuario demo
-6. ✅ Levanta el servidor en `http://localhost:8000`
+Un solo comando. Si MySQL no está corriendo, te pide sudo una vez y lo inicia. Luego:
+
+1. ✅ Crea base de datos y usuario
+2. ✅ Corre schema + 11 migraciones
+3. ✅ Pregunta si cargar usuario demo
+4. ✅ Levanta servidor en `http://localhost:8000`
 
 **Demo:** `demo@ordo.app` / `demo1234`
 
-### Web hosting (InfinityFree, etc.)
+> Si no tienes acceso a sudo, inicia MySQL manualmente y corre `bash start.sh --quick`.
 
-Sube los archivos por FTP y visita `http://tusitio.com/setup.php` — un asistente web te guía paso a paso.
+### 🌐 Web hosting (InfinityFree, etc.)
+
+Sube los archivos por FTP y visita `http://tusitio.com/setup.php` — asistente web paso a paso.
 
 ---
 
@@ -103,15 +104,15 @@ DB_USER=todoapp DB_PASS=todoapp123 php sql/seed_demo.php
 - **Sidebar colapsable** con auto-guardado
 - **Diseño minimalista** tipo Notion / Linear / Arc
 - **Animaciones suaves** (fadeIn, slideUp, scaleIn, pulse, glow)
-- **Login con landing** (blobs animados, grid pattern, mock preview flotante)
+- **Login tipo landing** (tarjeta morada con ilustración vectorial)
 - **Responsive** desktop / tablet / mobile
 
 ### 🧱 Sistema de Widgets en Dashboard
 - **14 widgets** disponibles
-- **Drag libre** entre celdas del grid (4 columnas)
+- **Drag libre** entre celdas del grid con swap y resolución de colisiones
 - **Resize** ciclando small → medium → large → wide
-- **Swap automático** al soltar sobre otro widget
-- **Auto-save** del layout por usuario en BD
+- **Contenido adaptativo** — listas, fuentes y layouts se ajustan según el tamaño
+- **Edición con toggl** — botones resize/remove solo visibles en modo "Editar layout"
 - **Ghost preview** mientras arrastras
 - **Modal de catálogo** para añadir/quitar widgets
 
@@ -256,7 +257,8 @@ ordo/
 ├── public/
 │   ├── index.php                        # Front controller
 │   ├── router.php                       # Router del PHP built-in server
-│   ├── css/style.css                    # ~3000 líneas, dark mode, animaciones
+│   ├── setup.php                        # Asistente web de instalación
+│   ├── css/style.css                    # ~4500 líneas, dark mode, animaciones
 │   ├── js/app.js                        # ~1200 líneas: drag-drop, search, sounds, WYSIWYG
 │   └── uploads/                         # avatares subidos
 │
@@ -275,6 +277,8 @@ ordo/
 │   └── seed_demo.php                    # crea usuario demo completo
 │
 ├── router.php                           # router principal de la app
+├── start.sh                             # setup + servidor en un comando
+├── login.png                            # mockup de referencia para el login
 ├── .gitignore
 └── README.md
 ```
@@ -397,12 +401,10 @@ El Dashboard es **100 % configurable por usuario**. Cada widget se persiste en l
 
 ### Cómo funciona el drag libre
 
-1. Click en **Editar layout** → widgets se vuelven draggable
+1. Click en **Editar layout** → botones resize/remove aparecen, widgets se vuelven draggable
 2. Mientras arrastras, un **ghost naranja** muestra la celda destino
-3. Al soltar:
-   - **Celda libre** → widget se coloca ahí (`/widgets/position`)
-   - **Sobre otro widget** → ambos se intercambian (`/widgets/swap`)
-4. Todo se persiste en `user_widgets` automáticamente
+3. Al soltar, el servidor ejecuta **relayout()** — un solver tipo tetris que recoloca todos los widgets sin solapamientos y devuelve las posiciones finales al cliente
+4. Swap directo solo cuando dos widgets del mismo tamaño intercambian lugar; cualquier otra colisión la resuelve el servidor empujando widgets al siguiente hueco libre
 
 ---
 
@@ -440,50 +442,45 @@ El Dashboard es **100 % configurable por usuario**. Cada widget se persiste en l
 
 ## Instalación local
 
+La forma más fácil es con `start.sh`, pero aquí están los pasos manuales si prefieres:
+
 ### Requisitos
 
 - PHP 8.1+ (recomendado 8.4)
 - MySQL 8 o MariaDB 10.5+
 - Git
 
-### Pasos
+### Pasos manuales
 
 ```bash
 # 1. Clonar
-git clone https://github.com/softcoder-sebas/todo-app.git
-cd todo-app
+git clone https://github.com/softcoder-sebas/ORDO-app.git
+cd ORDO-app
 
-# 2. Crear base de datos y usuario MySQL
-sudo mariadb
-```
-
-Dentro de MariaDB:
-```sql
+# 2. Crear DB y usuario
+sudo mariadb -e "
 CREATE DATABASE todo_app CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE USER 'todoapp'@'localhost' IDENTIFIED BY 'todoapp123';
 GRANT ALL PRIVILEGES ON todo_app.* TO 'todoapp'@'localhost';
 FLUSH PRIVILEGES;
-EXIT;
-```
+"
 
-```bash
-# 3. Importar schema + todas las migraciones
-mariadb -u todoapp -ptodoapp123 todo_app < sql/schema.sql
-for f in sql/migration_v*.sql; do
+# 3. Schema + migraciones (todas de una)
+for f in sql/schema.sql sql/migration_v*.sql; do
   mariadb -u todoapp -ptodoapp123 todo_app < "$f"
 done
 
-# 4. (opcional) Poblar usuario demo
+# 4. (opcional) Usuario demo
 DB_USER=todoapp DB_PASS=todoapp123 php sql/seed_demo.php
 
-# 5. Levantar el servidor
+# 5. Servidor
 php -S localhost:8000 -t public/ public/router.php
-
-# 6. Abrir
-xdg-open http://localhost:8000
 ```
 
-Credenciales demo: `demo@ordo.app` / `demo1234`.
+O simplemente:
+```bash
+bash start.sh --quick   # si ya tienes la DB lista
+```
 
 ---
 
@@ -493,10 +490,10 @@ Credenciales demo: `demo@ordo.app` / `demo1234`.
 
 1. Crear cuenta en [infinityfree.com](https://infinityfree.com)
 2. Crear hosting + base de datos MySQL desde el panel
-3. Subir archivos por FTP (FileZilla) a `htdocs/`
-4. Importar `schema.sql` + todas las migraciones desde phpMyAdmin
-5. Editar `config/database.php` con credenciales de InfinityFree
-6. Acceder en `tu-sitio.epizy.com`
+3. Subir archivos por FTP a `htdocs/`
+4. Visitar `http://tusitio.epizy.com/setup.php` — el asistente web guía la instalación
+5. O manual: importar `sql/schema.sql` + migraciones desde phpMyAdmin
+6. Editar `config/database.php` con credenciales de InfinityFree
 
 ### Opción 2: Render + PlanetScale / Clever Cloud MySQL
 
@@ -509,9 +506,9 @@ Credenciales demo: `demo@ordo.app` / `demo1234`.
 
 ## Control de versiones
 
-**Repositorio:** [github.com/softcoder-sebas/todo-app](https://github.com/softcoder-sebas/todo-app)
+**Repositorio:** [github.com/softcoder-sebas/ORDO-app](https://github.com/softcoder-sebas/ORDO-app)
 
-Más de **80 commits** atómicos siguiendo convenciones de Conventional Commits:
+**90+ commits** atómicos siguiendo convenciones de Conventional Commits:
 
 - `feat:` nueva funcionalidad
 - `fix:` corrección de bugs
